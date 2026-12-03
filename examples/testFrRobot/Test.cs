@@ -4566,17 +4566,152 @@ namespace testFrRobot
 
 
 
+        // ================= 4.0.3 文件传输资源释放测试 =================
+
+        /// <summary>
+        /// 4.0.3 文件传输资源释放测试：
+        /// PointTableDownLoad → 删除本地文件 → 重新下载 → PointTableUpLoad → 再下载校验 MD5。
+        /// 同时覆盖 FileUpLoad(0)（LuaUpload）与 getMD5ByMD5CryptoService。
+        /// </summary>
+        public void TestFileTransfer403()
+        {
+            string downDir = "D://zDOWN/403/";
+            string verifyDir = "D://zDOWN/403/verify/";
+            Directory.CreateDirectory(downDir);
+            Directory.CreateDirectory(verifyDir);
+
+            string tableName = "test_point_A.db";
+            string luaPath = Path.Combine(Path.GetTempPath(), "403_upload_test.lua");
+            File.WriteAllText(luaPath, "-- 4.0.3 file transfer test\n");
+
+            // 1. 下载点位表
+            int rtn = robot.PointTableDownLoad(tableName, downDir);
+            Console.WriteLine($"PointTableDownLoad rtn={rtn}");
+            string firstFile = downDir + tableName;
+            if (rtn != 0 || !File.Exists(firstFile))
+            {
+                Console.WriteLine($"点位表 {tableName} 不存在，跳过点位表往返测试");
+            }
+            else
+            {
+                string md5Before = GetFileMD5(firstFile);
+                Console.WriteLine($"downloaded {firstFile} size={new FileInfo(firstFile).Length} md5={md5Before}");
+
+                // 文件句柄已释放：删除后能重新下载
+                File.Delete(firstFile);
+                rtn = robot.PointTableDownLoad(tableName, downDir);
+                Console.WriteLine($"re-download after delete rtn={rtn}");
+
+                // 2. 上传刚下载的文件（FileUpLoad 内部读文件，读完应关闭）
+                if (File.Exists(firstFile))
+                {
+                    rtn = robot.PointTableUpLoad(firstFile);
+                    Console.WriteLine($"PointTableUpLoad rtn={rtn}");
+                }
+
+                // 3. 再下载一份，MD5 对比
+                rtn = robot.PointTableDownLoad(tableName, verifyDir);
+                string secondFile = verifyDir + tableName;
+                if (rtn == 0 && File.Exists(secondFile))
+                {
+                    string md5After = GetFileMD5(secondFile);
+                    Console.WriteLine($"verify md5={md5After} match={(md5After == md5Before)}");
+                }
+            }
+
+            // 4. LuaUpload 走 FileUpLoad(0)，验证上传后源文件可删除
+            string errStr = "";
+            rtn = robot.LuaUpload(luaPath, ref errStr);
+            Console.WriteLine($"LuaUpload rtn={rtn} err={errStr}");
+            try
+            {
+                File.Delete(luaPath);
+                Console.WriteLine("LuaUpload 源文件已删除（文件句柄已释放）");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"LuaUpload 源文件删除失败：{ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// 4.0.3 句柄泄漏回归：循环 LuaUpload + PointTableDownLoad，
+        /// 观察进程句柄数是否随次数增长（修复前 FileStream/Socket 依赖 GC 终结器）。
+        /// </summary>
+        public void TestTransferLeak403()
+        {
+            string dir = "D://zDOWN/403/leak/";
+            Directory.CreateDirectory(dir);
+            string tableName = "test_point_A.db";
+            string luaPath = Path.Combine(Path.GetTempPath(), "403_leak_test.lua");
+            File.WriteAllText(luaPath, "-- 4.0.3 leak test\n");
+
+            int before = Process.GetCurrentProcess().HandleCount;
+            Console.WriteLine($"handles before = {before}");
+
+            string errStr = "";
+            int ok = 0;
+            for (int i = 0; i < 100; i++)
+            {
+                int r1 = robot.LuaUpload(luaPath, ref errStr);
+                int r2 = robot.PointTableDownLoad(tableName, dir);
+                if (r2 == 0)
+                {
+                    string f = dir + tableName;
+                    if (File.Exists(f))
+                    {
+                        File.Delete(f);
+                    }
+                }
+                if (r1 == 0)
+                {
+                    ok++;
+                }
+                if (i % 20 == 0)
+                {
+                    Console.WriteLine($"i={i} handles={Process.GetCurrentProcess().HandleCount} luaRtn={r1} downRtn={r2}");
+                }
+                Thread.Sleep(50);
+            }
+
+            int after = Process.GetCurrentProcess().HandleCount;
+            Console.WriteLine($"handles after = {after}, delta = {after - before}, lua ok = {ok}/100");
+            try
+            {
+                File.Delete(luaPath);
+            }
+            catch
+            {
+            }
+        }
+
+        private static string GetFileMD5(string path)
+        {
+            using (var md5 = MD5.Create())
+            using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                return BitConverter.ToString(md5.ComputeHash(fs)).Replace("-", "");
+            }
+        }
+
         private void button104_Click(object sender, EventArgs e)
         {
+            //403测试函数
+            //TestFileTransfer403();     // 文件传输资源释放：下载→删除→重下→上传→校验MD5
+            //TestTransferLeak403();     // 100 次循环传输，观察句柄数
+
             //402测试函数
 
             //TestGetRobotDHParam();
             //TestWeaveSetParaWithParam();
-            //for (int i = 1; i <= 100; i++)
-            //{
-            //TestWeldSetParam();      // 4.0.2 焊机设置测试(PLC D242~D249、D257.2)
-            //TestWeldFeedback();      // 4.0.2 焊机反馈打印测试(电压/电流/送丝/协同/故障码)
-            //}
+            int[] rcvdata = new int[130];
+            for (int i = 1; i <= 100; i++)
+            {
+                robot.GetAxleGenComCycleData(20, ref rcvdata);
+
+                //TestWeldSetParam();      // 4.0.2 焊机设置测试(PLC D242~D249、D257.2)
+                //TestWeldFeedback();      // 4.0.2 焊机反馈打印测试(电压/电流/送丝/协同/故障码)
+            }
             //TestAxleSucker();        // 4.0.2 末端吸盘接口
             //TestSetCartOffsetRT();   // 弹窗输入 y 偏移(后台MoveL往返)，点取消结束
             //TestDataPackageUpgrade();  // 上传数据数据备份包上传升级
