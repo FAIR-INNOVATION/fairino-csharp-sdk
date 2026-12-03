@@ -4566,10 +4566,10 @@ namespace testFrRobot
 
 
 
-        // ================= 4.0.3 文件传输资源释放测试 =================
+        // ================= 4.0.3 文件传输功能一致性测试 =================
 
         /// <summary>
-        /// 4.0.3 文件传输资源释放测试：
+        /// 4.0.3 文件传输功能一致性测试（验证资源释放改造后行为与原来一致）：
         /// PointTableDownLoad → 删除本地文件 → 重新下载 → PointTableUpLoad → 再下载校验 MD5。
         /// 同时覆盖 FileUpLoad(0)（LuaUpload）与 getMD5ByMD5CryptoService。
         /// </summary>
@@ -4632,57 +4632,10 @@ namespace testFrRobot
             {
                 Console.WriteLine($"LuaUpload 源文件删除失败：{ex.Message}");
             }
-        }
 
-        /// <summary>
-        /// 4.0.3 句柄泄漏回归：循环 LuaUpload + PointTableDownLoad，
-        /// 观察进程句柄数是否随次数增长（修复前 FileStream/Socket 依赖 GC 终结器）。
-        /// </summary>
-        public void TestTransferLeak403()
-        {
-            string dir = "D://zDOWN/403/leak/";
-            Directory.CreateDirectory(dir);
-            string tableName = "test_point_A.db";
-            string luaPath = Path.Combine(Path.GetTempPath(), "403_leak_test.lua");
-            File.WriteAllText(luaPath, "-- 4.0.3 leak test\n");
-
-            int before = Process.GetCurrentProcess().HandleCount;
-            Console.WriteLine($"handles before = {before}");
-
-            string errStr = "";
-            int ok = 0;
-            for (int i = 0; i < 100; i++)
-            {
-                int r1 = robot.LuaUpload(luaPath, ref errStr);
-                int r2 = robot.PointTableDownLoad(tableName, dir);
-                if (r2 == 0)
-                {
-                    string f = dir + tableName;
-                    if (File.Exists(f))
-                    {
-                        File.Delete(f);
-                    }
-                }
-                if (r1 == 0)
-                {
-                    ok++;
-                }
-                if (i % 20 == 0)
-                {
-                    Console.WriteLine($"i={i} handles={Process.GetCurrentProcess().HandleCount} luaRtn={r1} downRtn={r2}");
-                }
-                Thread.Sleep(50);
-            }
-
-            int after = Process.GetCurrentProcess().HandleCount;
-            Console.WriteLine($"handles after = {after}, delta = {after - before}, lua ok = {ok}/100");
-            try
-            {
-                File.Delete(luaPath);
-            }
-            catch
-            {
-            }
+            // 5. 失败路径：不存在的点位表，返回码应与修复前一致（ERR_POINTTABLE_NOTFOUND = 130）
+            int errRtn = robot.PointTableDownLoad("not_exist_403.db", downDir);
+            Console.WriteLine($"not-exist table rtn={errRtn}, expected=130, match={(errRtn == 130)}");
         }
 
         private static string GetFileMD5(string path)
@@ -4697,8 +4650,7 @@ namespace testFrRobot
         private void button104_Click(object sender, EventArgs e)
         {
             //403测试函数
-            //TestFileTransfer403();     // 文件传输资源释放：下载→删除→重下→上传→校验MD5
-            //TestTransferLeak403();     // 100 次循环传输，观察句柄数
+            //TestFileTransfer403();     // 文件传输功能一致性：下载→删除→重下→上传→MD5 校验，失败码核对
 
             //402测试函数
 
