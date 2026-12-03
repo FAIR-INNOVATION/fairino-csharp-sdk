@@ -10110,7 +10110,8 @@ namespace fairino
 
                 IPEndPoint ipEndPoint = new IPEndPoint(ipAddr, 20011);
 
-                Socket client = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+                using (Socket client = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp))
+                {
 
                 IAsyncResult connResult = client.BeginConnect(ipEndPoint, null, null);
                 connResult.AsyncWaitHandle.WaitOne(2000, true);  //等待2秒
@@ -10164,11 +10165,11 @@ namespace fairino
 
                 byte[] fileBuffer = new byte[1024 * 1024 * 50];//最大50M
                 fileBuffer = subBytes(totalbuffer, 12 + 32, totalSize - 16 - 32);
-                FileStream fsWriter = new FileStream(saveFilePath + pointTableName, FileMode.Create, FileAccess.Write, FileShare.None);
-
-                fsWriter.Write(fileBuffer, 0, totalSize - 16 - 32);
-                fsWriter.Flush();
-                fsWriter.Close();
+                using (FileStream fsWriter = new FileStream(saveFilePath + pointTableName, FileMode.Create, FileAccess.Write, FileShare.None))
+                {
+                    fsWriter.Write(fileBuffer, 0, totalSize - 16 - 32);
+                    fsWriter.Flush();
+                }
 
                 string checkMd5 = getMD5ByMD5CryptoService(saveFilePath + pointTableName).ToLower();
                 if (checkMd5 == recvMd5)
@@ -10190,6 +10191,7 @@ namespace fairino
                     }
                     return (int)RobotError.ERR_OTHER;
                 }
+                }   // end using(Socket)
             }
             catch
             {
@@ -10245,7 +10247,8 @@ namespace fairino
                 IPAddress ipAddr = IPAddress.Parse(robot_ip);
                 IPEndPoint ipEndPoint = new IPEndPoint(ipAddr, 20010);
 
-                Socket client = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+                using (Socket client = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp))
+                {
 
                 IAsyncResult connResult = client.BeginConnect(ipEndPoint, null, null);
                 connResult.AsyncWaitHandle.WaitOne(2000, true);  //等待2秒
@@ -10267,10 +10270,14 @@ namespace fairino
                     return (int)RobotError.ERR_OTHER;
                 }
 
-                FileStream fs = new FileStream(pointTableFilePath, FileMode.Open, FileAccess.Read);
-                int fileLength = (int)fs.Length;
-                byte[] fileBytes = new byte[fileLength];
-                int r = fs.Read(fileBytes, 0, fileLength);
+                int fileLength;
+                byte[] fileBytes;
+                using (FileStream fs = new FileStream(pointTableFilePath, FileMode.Open, FileAccess.Read, FileShare.Read))
+                {
+                    fileLength = (int)fs.Length;
+                    fileBytes = new byte[fileLength];
+                    fs.Read(fileBytes, 0, fileLength);
+                }
 
                 num = client.Send(fileBytes);
                 if (num < 1)
@@ -10306,6 +10313,7 @@ namespace fairino
                     }
                     return (int)RobotError.ERR_OTHER;
                 }
+                }   // end using(Socket)
             }
             catch
             {
@@ -10486,14 +10494,13 @@ namespace fairino
         {
             if (!System.IO.File.Exists(path))
                 throw new ArgumentException(string.Format("<{0}>, 不存在", path));
-            FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-            MD5CryptoServiceProvider md5Provider = new MD5CryptoServiceProvider();
-            byte[] buffer = md5Provider.ComputeHash(fs);
-            string resule = BitConverter.ToString(buffer);
-            resule = resule.Replace("-", "");
-            md5Provider.Clear();
-            fs.Close();
-            return resule;
+            using (FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+            using (MD5CryptoServiceProvider md5Provider = new MD5CryptoServiceProvider())
+            {
+                byte[] buffer = md5Provider.ComputeHash(fs);
+                string resule = BitConverter.ToString(buffer);
+                return resule.Replace("-", "");
+            }
         }
 
 
@@ -11954,7 +11961,8 @@ namespace fairino
                 IPAddress ipAddr = IPAddress.Parse(robot_ip);
                 IPEndPoint ipEndPoint = new IPEndPoint(ipAddr, 20010);
 
-                Socket client = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+                using (Socket client = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp))
+                {
                 Thread.Sleep(40);
                 IAsyncResult connResult = client.BeginConnect(ipEndPoint, null, null);
                 connResult.AsyncWaitHandle.WaitOne(2000, true);  //等待2秒
@@ -11988,7 +11996,8 @@ namespace fairino
                     return (int)RobotError.ERR_OTHER;
                 }
 
-                FileStream fs = new FileStream(filePath, FileMode.Open, FileAccess.Read);
+                using (FileStream fs = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read))
+                {
                 long leftLength = fs.Length;//还没有读取的文件内容长度
                 byte[] buffer = new byte[2 * 1024 * 1024]; //创建接收文件内容的字节数组
                 int maxLength = buffer.Length;//每次读取的最大字节数
@@ -12031,6 +12040,7 @@ namespace fairino
                         return (int)RobotError.ERR_OTHER;
                     }
                 }
+                }   // end using(FileStream)
                 // 记录发送开始时间
                 DateTime sendStartTime = DateTime.Now;
                 if (log != null)
@@ -12127,6 +12137,7 @@ namespace fairino
                     }
                     return (int)RobotError.ERR_OTHER;
                 }
+                }   // end using(Socket)
             }
             catch
             {
