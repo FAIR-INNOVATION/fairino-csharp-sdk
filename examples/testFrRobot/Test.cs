@@ -4650,19 +4650,6 @@ namespace testFrRobot
         // ==================== 4.0.3 打磨接口测试 ====================
 
         /// <summary>
-        /// 设置并加载开放协议（先卸载再加载）
-        /// </summary>
-        private void OpenPolishingProtocol(int id, string luaName)
-        {
-            int rtn = robot.SetCtrlOpenLUAName(id, luaName);
-            Console.WriteLine($"SetCtrlOpenLUAName({id}, {luaName}) rtn={rtn}");
-            rtn = robot.UnloadCtrlOpenLUA(id);
-            Console.WriteLine($"UnloadCtrlOpenLUA({id}) rtn={rtn}");
-            rtn = robot.LoadCtrlOpenLUA(id);
-            Console.WriteLine($"LoadCtrlOpenLUA({id}) rtn={rtn}");
-        }
-
-        /// <summary>
         /// 连续打印 10 次打磨状态（每次间隔 100ms）
         /// </summary>
         private void PrintPolishingState10(string tag)
@@ -4685,7 +4672,14 @@ namespace testFrRobot
         {
             Console.WriteLine("========== SWD(101) Polishing Test ==========");
             Console.WriteLine($"SetPolishType(101) rtn={robot.SetPolishType(101)}");
-            OpenPolishingProtocol(1, "CtrlDev_SWDPOLISH.lua");
+            int uploadRtn_SWD = robot.OpenLuaUpload("D://zUP/openlua/CtrlDev_SWDPOLISH.lua");
+            Console.WriteLine($"OpenLuaUpload(CtrlDev_SWDPOLISH.lua) rtn={uploadRtn_SWD}");
+            int nameRtn_SWD = robot.SetCtrlOpenLUAName(1, "CtrlDev_SWDPOLISH.lua");
+            Console.WriteLine($"SetCtrlOpenLUAName(1,CtrlDev_SWDPOLISH.lua) rtn={nameRtn_SWD}");
+            int unloadRtn_SWD = robot.UnloadCtrlOpenLUA(1);
+            Console.WriteLine($"UnloadCtrlOpenLUA(1) rtn={unloadRtn_SWD}");
+            int loadRtn_SWD = robot.LoadCtrlOpenLUA(1);
+            Console.WriteLine($"LoadCtrlOpenLUA(1) rtn={loadRtn_SWD}");
 
             Console.WriteLine($"PolishingDeviceEnable(1) rtn={robot.PolishingDeviceEnable(1)}");
             Console.WriteLine($"PolishingClearError rtn={robot.PolishingClearError()}");
@@ -4724,7 +4718,14 @@ namespace testFrRobot
         {
             Console.WriteLine("========== SHUNER(103) Polishing Test ==========");
             Console.WriteLine($"SetPolishType(103) rtn={robot.SetPolishType(103)}");
-            OpenPolishingProtocol(1, "CtrlDev_SHUNERPOLISH.lua");
+            int uploadRtn_SHUNER = robot.OpenLuaUpload("D://zUP/openlua/CtrlDev_SHUNERPOLISH.lua");
+            Console.WriteLine($"OpenLuaUpload(CtrlDev_SHUNERPOLISH.lua) rtn={uploadRtn_SHUNER}");
+            int nameRtn_SHUNER = robot.SetCtrlOpenLUAName(1, "CtrlDev_SHUNERPOLISH.lua");
+            Console.WriteLine($"SetCtrlOpenLUAName(1,CtrlDev_SHUNERPOLISH.lua) rtn={nameRtn_SHUNER}");
+            int unloadRtn_SHUNER = robot.UnloadCtrlOpenLUA(1);
+            Console.WriteLine($"UnloadCtrlOpenLUA(1) rtn={unloadRtn_SHUNER}");
+            int loadRtn_SHUNER = robot.LoadCtrlOpenLUA(1);
+            Console.WriteLine($"LoadCtrlOpenLUA(1) rtn={loadRtn_SHUNER}");
 
             for (int i = 0; i < 5; i++)
             {
@@ -4751,7 +4752,14 @@ namespace testFrRobot
         {
             Console.WriteLine("========== FAIRINO(104) Polishing Test ==========");
             Console.WriteLine($"SetPolishType(104) rtn={robot.SetPolishType(104)}");
-            OpenPolishingProtocol(1, "CtrlDev_FAIRINOPOLISH.lua");
+            int uploadRtn_FAIRINO = robot.OpenLuaUpload("D://zUP/openlua/CtrlDev_FAIRINOPOLISH.lua");
+            Console.WriteLine($"OpenLuaUpload(CtrlDev_FAIRINOPOLISH.lua) rtn={uploadRtn_FAIRINO}");
+            int nameRtn_FAIRINO = robot.SetCtrlOpenLUAName(1, "CtrlDev_FAIRINOPOLISH.lua");
+            Console.WriteLine($"SetCtrlOpenLUAName(1,CtrlDev_FAIRINOPOLISH.lua) rtn={nameRtn_FAIRINO}");
+            int unloadRtn_FAIRINO = robot.UnloadCtrlOpenLUA(1);
+            Console.WriteLine($"UnloadCtrlOpenLUA(1) rtn={unloadRtn_FAIRINO}");
+            int loadRtn_FAIRINO = robot.LoadCtrlOpenLUA(1);
+            Console.WriteLine($"LoadCtrlOpenLUA(1) rtn={loadRtn_FAIRINO}");
 
             Console.WriteLine($"PolishingDeviceEnable(1) rtn={robot.PolishingDeviceEnable(1)}");
             Console.WriteLine($"PolishingClearError rtn={robot.PolishingClearError()}");
