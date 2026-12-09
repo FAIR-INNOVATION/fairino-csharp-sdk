@@ -4647,68 +4647,144 @@ namespace testFrRobot
             }
         }
 
+        // ==================== 4.0.3 打磨接口测试 ====================
+
         /// <summary>
-        /// 4.0.3 打磨接口测试：使能→清错→力矩清零→设类型/限位/模式/目标值→读状态→去使能
-        /// 注：所有 set 参数仅透传，单位/取值范围由具体打磨头决定，测试值仅作示例
+        /// 设置并加载开放协议（先卸载再加载）
         /// </summary>
-        public void TestPolishing()
+        private void OpenPolishingProtocol(int id, string luaName)
         {
-            int rtn;
+            int rtn = robot.SetCtrlOpenLUAName(id, luaName);
+            Console.WriteLine($"SetCtrlOpenLUAName({id}, {luaName}) rtn={rtn}");
+            rtn = robot.UnloadCtrlOpenLUA(id);
+            Console.WriteLine($"UnloadCtrlOpenLUA({id}) rtn={rtn}");
+            rtn = robot.LoadCtrlOpenLUA(id);
+            Console.WriteLine($"LoadCtrlOpenLUA({id}) rtn={rtn}");
+        }
 
-            rtn = robot.PolishingDeviceEnable(1);
-            Console.WriteLine($"PolishingDeviceEnable(1) rtn={rtn}");
-            Thread.Sleep(200);
+        /// <summary>
+        /// 连续打印 10 次打磨状态（每次间隔 100ms）
+        /// </summary>
+        private void PrintPolishingState10(string tag)
+        {
+            for (int i = 0; i < 10; i++)
+            {
+                int polishType = 0, errorCode = 0, actualTorque = 0;
+                double actualPos = 0;
+                int rtn = robot.GetPolishingState(ref polishType, ref errorCode, ref actualTorque, ref actualPos);
+                Console.WriteLine($"[{tag}] GetPolishingState[{i + 1}] rtn={rtn} type={polishType} err={errorCode} torque={actualTorque} pos={actualPos}");
+                Thread.Sleep(100);
+            }
+        }
 
-            rtn = robot.PolishingClearError();
-            Console.WriteLine($"PolishingClearError rtn={rtn}");
+        /// <summary>
+        /// 赛威德(101)打磨测试：开放协议 CtrlDev_SWDPOLISH.lua
+        /// 覆盖除 SetPolishPosLimit、SetPolishVelLimit 外的全部打磨接口；值递增循环 5 次，每次间隔 1s，并打印 10 次状态
+        /// </summary>
+        public void TestSWDPolishing()
+        {
+            Console.WriteLine("========== SWD(101) Polishing Test ==========");
+            Console.WriteLine($"SetPolishType(101) rtn={robot.SetPolishType(101)}");
+            OpenPolishingProtocol(1, "CtrlDev_SWDPOLISH.lua");
 
-            rtn = robot.PolishingTorqueSensorReset();
-            Console.WriteLine($"PolishingTorqueSensorReset rtn={rtn}");
+            Console.WriteLine($"PolishingDeviceEnable(1) rtn={robot.PolishingDeviceEnable(1)}");
+            Console.WriteLine($"PolishingClearError rtn={robot.PolishingClearError()}");
+            Console.WriteLine($"PolishingTorqueSensorReset rtn={robot.PolishingTorqueSensorReset()}");
 
-            rtn = robot.SetPolishType(101);
-            Console.WriteLine($"SetPolishType(101) rtn={rtn}");
+            for (int i = 0; i < 5; i++)
+            {
+                int vel = 20 + i * 10;
+                int torque = 5 + i * 5;
+                int pos = 10 + i * 10;
+                int mode = i % 3;
+                int touchForce = 5 + i * 5;
+                int touchTime = 100 + i * 100;
+                int weight = 1000 + i * 1000;
 
-            rtn = robot.SetPolishPosLimit(0, 100);
-            Console.WriteLine($"SetPolishPosLimit(0,100) rtn={rtn}");
+                Console.WriteLine($"---- SWD cycle {i + 1}/5 ----");
+                Console.WriteLine($"PolishingSetTargetVelocity({vel}) rtn={robot.PolishingSetTargetVelocity(vel)}");
+                Console.WriteLine($"PolishingSetTargetTorque({torque}) rtn={robot.PolishingSetTargetTorque(torque)}");
+                Console.WriteLine($"PolishingSetTargetPosition({pos}) rtn={robot.PolishingSetTargetPosition(pos)}");
+                Console.WriteLine($"PolishingSetOperationMode({mode}) rtn={robot.PolishingSetOperationMode(mode)}");
+                Console.WriteLine($"PolishingSetTargetTouchForce({touchForce}) rtn={robot.PolishingSetTargetTouchForce(touchForce)}");
+                Console.WriteLine($"PolishingSetTargetTouchTime({touchTime}) rtn={robot.PolishingSetTargetTouchTime(touchTime)}");
+                Console.WriteLine($"PolishingSetWorkPieceWeight({weight}) rtn={robot.PolishingSetWorkPieceWeight(weight)}");
+                Thread.Sleep(1000);
+                PrintPolishingState10("SWD");
+            }
 
-            rtn = robot.SetPolishVelLimit(100);
-            Console.WriteLine($"SetPolishVelLimit(100) rtn={rtn}");
+            Console.WriteLine($"PolishingDeviceEnable(0) rtn={robot.PolishingDeviceEnable(0)}");
+        }
 
-            rtn = robot.PolishingSetOperationMode(1);
-            Console.WriteLine($"PolishingSetOperationMode(1) rtn={rtn}");
+        /// <summary>
+        /// 舒能(103)打磨测试：开放协议 CtrlDev_SHUNERPOLISH.lua
+        /// 覆盖 SetPolishPosLimit、PolishingSetTargetTorque、PolishingSetWorkPieceWeight、GetPolishingState
+        /// </summary>
+        public void TestSHUNERPolishing()
+        {
+            Console.WriteLine("========== SHUNER(103) Polishing Test ==========");
+            Console.WriteLine($"SetPolishType(103) rtn={robot.SetPolishType(103)}");
+            OpenPolishingProtocol(1, "CtrlDev_SHUNERPOLISH.lua");
 
-            rtn = robot.PolishingSetTargetVelocity(50);
-            Console.WriteLine($"PolishingSetTargetVelocity(50) rtn={rtn}");
+            for (int i = 0; i < 5; i++)
+            {
+                int minPos = -50 - i * 10;
+                int maxPos = 50 + i * 10;
+                int torque = 5 + i * 5;
+                int weight = 1000 + i * 1000;
 
-            rtn = robot.PolishingSetTargetTorque(10);
-            Console.WriteLine($"PolishingSetTargetTorque(10) rtn={rtn}");
+                Console.WriteLine($"---- SHUNER cycle {i + 1}/5 ----");
+                Console.WriteLine($"SetPolishPosLimit({minPos},{maxPos}) rtn={robot.SetPolishPosLimit(minPos, maxPos)}");
+                Console.WriteLine($"PolishingSetTargetTorque({torque}) rtn={robot.PolishingSetTargetTorque(torque)}");
+                Console.WriteLine($"PolishingSetWorkPieceWeight({weight}) rtn={robot.PolishingSetWorkPieceWeight(weight)}");
+                Thread.Sleep(1000);
+                PrintPolishingState10("SHUNER");
+            }
+        }
 
-            rtn = robot.PolishingSetTargetPosition(10);
-            Console.WriteLine($"PolishingSetTargetPosition(10) rtn={rtn}");
+        /// <summary>
+        /// 法奥(104)打磨测试：开放协议 CtrlDev_FAIRINOPOLISH.lua
+        /// 覆盖 PolishingDeviceEnable、PolishingClearError、PolishingSetOperationMode(0/1/2)、
+        /// SetPolishVelLimit、SetPolishPosLimit、PolishingSetTargetTorque、PolishingSetWorkPieceWeight、GetPolishingState
+        /// </summary>
+        public void TestFAIRINOPolishing()
+        {
+            Console.WriteLine("========== FAIRINO(104) Polishing Test ==========");
+            Console.WriteLine($"SetPolishType(104) rtn={robot.SetPolishType(104)}");
+            OpenPolishingProtocol(1, "CtrlDev_FAIRINOPOLISH.lua");
 
-            rtn = robot.PolishingSetTargetTouchForce(10);
-            Console.WriteLine($"PolishingSetTargetTouchForce(10) rtn={rtn}");
+            Console.WriteLine($"PolishingDeviceEnable(1) rtn={robot.PolishingDeviceEnable(1)}");
+            Console.WriteLine($"PolishingClearError rtn={robot.PolishingClearError()}");
 
-            rtn = robot.PolishingSetTargetTouchTime(100);
-            Console.WriteLine($"PolishingSetTargetTouchTime(100) rtn={rtn}");
+            for (int i = 0; i < 5; i++)
+            {
+                int mode = i % 3;
+                int velLmt = 50 + i * 10;
+                int minPos = -40 - i * 10;
+                int maxPos = 40 + i * 10;
+                int torque = 5 + i * 5;
+                int weight = 1000 + i * 1000;
 
-            rtn = robot.PolishingSetWorkPieceWeight(1000);
-            Console.WriteLine($"PolishingSetWorkPieceWeight(1000) rtn={rtn}");
+                Console.WriteLine($"---- FAIRINO cycle {i + 1}/5 ----");
+                Console.WriteLine($"PolishingSetOperationMode({mode}) rtn={robot.PolishingSetOperationMode(mode)}");
+                Console.WriteLine($"SetPolishVelLimit({velLmt}) rtn={robot.SetPolishVelLimit(velLmt)}");
+                Console.WriteLine($"SetPolishPosLimit({minPos},{maxPos}) rtn={robot.SetPolishPosLimit(minPos, maxPos)}");
+                Console.WriteLine($"PolishingSetTargetTorque({torque}) rtn={robot.PolishingSetTargetTorque(torque)}");
+                Console.WriteLine($"PolishingSetWorkPieceWeight({weight}) rtn={robot.PolishingSetWorkPieceWeight(weight)}");
+                Thread.Sleep(1000);
+                PrintPolishingState10("FAIRINO");
+            }
 
-            int polishType = 0, errorCode = 0, actualTorque = 0;
-            double actualPos = 0;
-            rtn = robot.GetPolishingState(ref polishType, ref errorCode, ref actualTorque, ref actualPos);
-            Console.WriteLine($"GetPolishingState rtn={rtn} type={polishType} err={errorCode} torque={actualTorque} pos={actualPos}");
-
-            rtn = robot.PolishingDeviceEnable(0);
-            Console.WriteLine($"PolishingDeviceEnable(0) rtn={rtn}");
+            Console.WriteLine($"PolishingDeviceEnable(0) rtn={robot.PolishingDeviceEnable(0)}");
         }
 
         private void button104_Click(object sender, EventArgs e)
         {
             //403测试函数
             //TestFileTransfer403();     // 文件传输功能一致性：下载→删除→重下→上传→MD5 校验，失败码核对
-            //TestPolishing();           // 4.0.3 打磨接口：使能→清错→力矩清零→设类型/限位/模式/目标值→读状态
+            //TestSWDPolishing();        // 赛威德(101)：开放协议 CtrlDev_SWDPOLISH.lua，全部接口(除位置/速度限制)
+            //TestSHUNERPolishing();     // 舒能(103)：开放协议 CtrlDev_SHUNERPOLISH.lua，位置限制/力矩/工件质量
+            //TestFAIRINOPolishing();    // 法奥(104)：开放协议 CtrlDev_FAIRINOPOLISH.lua，使能/清错/模式/限制/力矩/质量
             //testLasertrackWave();
             
 
