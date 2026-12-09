@@ -2629,6 +2629,49 @@ namespace fairino
 
         [XmlRpcMethod("WaitAxleSuckerState")]
         int WaitAxleSuckerState(int channel, int timeout, int state, int strategy);
+
+        // === 4.0.3 打磨参数接口 ===
+        [XmlRpcMethod("PolishingDeviceEnable")]
+        int PolishingDeviceEnable(int state);
+
+        [XmlRpcMethod("PolishingClearError")]
+        int PolishingClearError();
+
+        [XmlRpcMethod("PolishingTorqueSensorReset")]
+        int PolishingTorqueSensorReset();
+
+        [XmlRpcMethod("PolishingSetTargetVelocity")]
+        int PolishingSetTargetVelocity(int vel);
+
+        [XmlRpcMethod("PolishingSetTargetTorque")]
+        int PolishingSetTargetTorque(int vel);
+
+        [XmlRpcMethod("PolishingSetTargetPosition")]
+        int PolishingSetTargetPosition(int pos);
+
+        [XmlRpcMethod("PolishingSetOperationMode")]
+        int PolishingSetOperationMode(int mode);
+
+        [XmlRpcMethod("PolishingSetTargetTouchForce")]
+        int PolishingSetTargetTouchForce(int value);
+
+        [XmlRpcMethod("PolishingSetTargetTouchTime")]
+        int PolishingSetTargetTouchTime(int value);
+
+        [XmlRpcMethod("PolishingSetWorkPieceWeight")]
+        int PolishingSetWorkPieceWeight(int value);
+
+        [XmlRpcMethod("SetPolishType")]
+        int SetPolishType(int polishType);
+
+        [XmlRpcMethod("SetPolishPosLimit")]
+        int SetPolishPosLimit(int minPos, int maxPos);
+
+        [XmlRpcMethod("SetPolishVelLimit")]
+        int SetPolishVelLimit(int velLmt);
+
+        [XmlRpcMethod("GetPolishingState")]
+        object[] GetPolishingState();
     }
     internal class RPCHandle
     {

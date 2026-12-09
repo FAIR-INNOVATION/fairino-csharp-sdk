@@ -35,7 +35,7 @@ namespace fairino
     {
         ICallSupervisor proxy = null;
 
-        const string SDK_VERSION = " C#SDK-V1.3.3  Web-4.0.2";
+        const string SDK_VERSION = " C#SDK-V1.3.4  Web-4.0.3";
 
         private string robot_ip = "192.168.57.2";//机器人ip
         private int g_sock_com_err = (int)RobotError.ERR_SUCCESS;
@@ -28857,6 +28857,410 @@ namespace fairino
                 int rtn = proxy.WaitAxleSuckerState(channel, timeout, state, strategy);
                 log?.LogInfo($"WaitAxleSuckerState({channel},{timeout},{state},{strategy}) : {rtn}");
                 return rtn;
+            }
+            catch
+            {
+                if (IsSockComError())
+                {
+                    log?.LogError("RPC exception");
+                    return g_sock_com_err;
+                }
+                return (int)RobotError.ERR_RPC_ERROR;
+            }
+        }
+
+        // ==================== 4.0.3 打磨参数接口 ====================
+
+        /**
+         * @brief 设置打磨工具使能状态
+         * @param [in] state 0-不使能；1-使能
+         * @return 错误码
+         */
+        public int PolishingDeviceEnable(int state)
+        {
+            if (IsSockComError())
+            {
+                return g_sock_com_err;
+            }
+            try
+            {
+                int rtn = proxy.PolishingDeviceEnable(state);
+                log?.LogInfo($"PolishingDeviceEnable({state}) : {rtn}");
+                return rtn;
+            }
+            catch
+            {
+                if (IsSockComError())
+                {
+                    log?.LogError("RPC exception");
+                    return g_sock_com_err;
+                }
+                return (int)RobotError.ERR_RPC_ERROR;
+            }
+        }
+
+        /**
+         * @brief 清除打磨工具错误
+         * @return 错误码
+         */
+        public int PolishingClearError()
+        {
+            if (IsSockComError())
+            {
+                return g_sock_com_err;
+            }
+            try
+            {
+                int rtn = proxy.PolishingClearError();
+                log?.LogInfo($"PolishingClearError() : {rtn}");
+                return rtn;
+            }
+            catch
+            {
+                if (IsSockComError())
+                {
+                    log?.LogError("RPC exception");
+                    return g_sock_com_err;
+                }
+                return (int)RobotError.ERR_RPC_ERROR;
+            }
+        }
+
+        /**
+         * @brief 打磨工具力矩传感器清零
+         * @return 错误码
+         */
+        public int PolishingTorqueSensorReset()
+        {
+            if (IsSockComError())
+            {
+                return g_sock_com_err;
+            }
+            try
+            {
+                int rtn = proxy.PolishingTorqueSensorReset();
+                log?.LogInfo($"PolishingTorqueSensorReset() : {rtn}");
+                return rtn;
+            }
+            catch
+            {
+                if (IsSockComError())
+                {
+                    log?.LogError("RPC exception");
+                    return g_sock_com_err;
+                }
+                return (int)RobotError.ERR_RPC_ERROR;
+            }
+        }
+
+        /**
+         * @brief 设置目标速度
+         * @param [in] vel 目标速度值（透传，单位由打磨头决定）
+         * @return 错误码
+         */
+        public int PolishingSetTargetVelocity(int vel)
+        {
+            if (IsSockComError())
+            {
+                return g_sock_com_err;
+            }
+            try
+            {
+                int rtn = proxy.PolishingSetTargetVelocity(vel);
+                log?.LogInfo($"PolishingSetTargetVelocity({vel}) : {rtn}");
+                return rtn;
+            }
+            catch
+            {
+                if (IsSockComError())
+                {
+                    log?.LogError("RPC exception");
+                    return g_sock_com_err;
+                }
+                return (int)RobotError.ERR_RPC_ERROR;
+            }
+        }
+
+        /**
+         * @brief 设置目标打磨接触力
+         * @param [in] vel 目标打磨接触力（透传，单位由打磨头决定）
+         * @return 错误码
+         */
+        public int PolishingSetTargetTorque(int vel)
+        {
+            if (IsSockComError())
+            {
+                return g_sock_com_err;
+            }
+            try
+            {
+                int rtn = proxy.PolishingSetTargetTorque(vel);
+                log?.LogInfo($"PolishingSetTargetTorque({vel}) : {rtn}");
+                return rtn;
+            }
+            catch
+            {
+                if (IsSockComError())
+                {
+                    log?.LogError("RPC exception");
+                    return g_sock_com_err;
+                }
+                return (int)RobotError.ERR_RPC_ERROR;
+            }
+        }
+
+        /**
+         * @brief 设置目标伸出距离
+         * @param [in] pos 目标位置（透传，单位由打磨头决定）
+         * @return 错误码
+         */
+        public int PolishingSetTargetPosition(int pos)
+        {
+            if (IsSockComError())
+            {
+                return g_sock_com_err;
+            }
+            try
+            {
+                int rtn = proxy.PolishingSetTargetPosition(pos);
+                log?.LogInfo($"PolishingSetTargetPosition({pos}) : {rtn}");
+                return rtn;
+            }
+            catch
+            {
+                if (IsSockComError())
+                {
+                    log?.LogError("RPC exception");
+                    return g_sock_com_err;
+                }
+                return (int)RobotError.ERR_RPC_ERROR;
+            }
+        }
+
+        /**
+         * @brief 设置控制模式
+         * @param [in] mode 控制模式（透传，数值含义由打磨头决定）
+         * @return 错误码
+         */
+        public int PolishingSetOperationMode(int mode)
+        {
+            if (IsSockComError())
+            {
+                return g_sock_com_err;
+            }
+            try
+            {
+                int rtn = proxy.PolishingSetOperationMode(mode);
+                log?.LogInfo($"PolishingSetOperationMode({mode}) : {rtn}");
+                return rtn;
+            }
+            catch
+            {
+                if (IsSockComError())
+                {
+                    log?.LogError("RPC exception");
+                    return g_sock_com_err;
+                }
+                return (int)RobotError.ERR_RPC_ERROR;
+            }
+        }
+
+        /**
+         * @brief 打磨头设置目标接触力
+         * @param [in] value 目标接触力（透传，单位由打磨头决定）
+         * @return 错误码
+         */
+        public int PolishingSetTargetTouchForce(int value)
+        {
+            if (IsSockComError())
+            {
+                return g_sock_com_err;
+            }
+            try
+            {
+                int rtn = proxy.PolishingSetTargetTouchForce(value);
+                log?.LogInfo($"PolishingSetTargetTouchForce({value}) : {rtn}");
+                return rtn;
+            }
+            catch
+            {
+                if (IsSockComError())
+                {
+                    log?.LogError("RPC exception");
+                    return g_sock_com_err;
+                }
+                return (int)RobotError.ERR_RPC_ERROR;
+            }
+        }
+
+        /**
+         * @brief 打磨头设置接触力至设定力过渡时间
+         * @param [in] value 时间（透传，单位由打磨头决定）
+         * @return 错误码
+         */
+        public int PolishingSetTargetTouchTime(int value)
+        {
+            if (IsSockComError())
+            {
+                return g_sock_com_err;
+            }
+            try
+            {
+                int rtn = proxy.PolishingSetTargetTouchTime(value);
+                log?.LogInfo($"PolishingSetTargetTouchTime({value}) : {rtn}");
+                return rtn;
+            }
+            catch
+            {
+                if (IsSockComError())
+                {
+                    log?.LogError("RPC exception");
+                    return g_sock_com_err;
+                }
+                return (int)RobotError.ERR_RPC_ERROR;
+            }
+        }
+
+        /**
+         * @brief 打磨头设置工件质量
+         * @param [in] value 工件质量（透传，单位由打磨头决定）
+         * @return 错误码
+         */
+        public int PolishingSetWorkPieceWeight(int value)
+        {
+            if (IsSockComError())
+            {
+                return g_sock_com_err;
+            }
+            try
+            {
+                int rtn = proxy.PolishingSetWorkPieceWeight(value);
+                log?.LogInfo($"PolishingSetWorkPieceWeight({value}) : {rtn}");
+                return rtn;
+            }
+            catch
+            {
+                if (IsSockComError())
+                {
+                    log?.LogError("RPC exception");
+                    return g_sock_com_err;
+                }
+                return (int)RobotError.ERR_RPC_ERROR;
+            }
+        }
+
+        /**
+         * @brief 设置当前打磨头类型
+         * @param [in] polishType 打磨头类型 101-赛威德；102-大儒DFC；103-舒能EFC；104-法奥EFC-200
+         * @return 错误码
+         */
+        public int SetPolishType(int polishType)
+        {
+            if (IsSockComError())
+            {
+                return g_sock_com_err;
+            }
+            try
+            {
+                int rtn = proxy.SetPolishType(polishType);
+                log?.LogInfo($"SetPolishType({polishType}) : {rtn}");
+                return rtn;
+            }
+            catch
+            {
+                if (IsSockComError())
+                {
+                    log?.LogError("RPC exception");
+                    return g_sock_com_err;
+                }
+                return (int)RobotError.ERR_RPC_ERROR;
+            }
+        }
+
+        /**
+         * @brief 打磨头设置位置限制
+         * @param [in] minPos 最小位置限制（透传，单位由打磨头决定）
+         * @param [in] maxPos 最大位置限制（透传，单位由打磨头决定）
+         * @return 错误码
+         */
+        public int SetPolishPosLimit(int minPos, int maxPos)
+        {
+            if (IsSockComError())
+            {
+                return g_sock_com_err;
+            }
+            try
+            {
+                int rtn = proxy.SetPolishPosLimit(minPos, maxPos);
+                log?.LogInfo($"SetPolishPosLimit({minPos},{maxPos}) : {rtn}");
+                return rtn;
+            }
+            catch
+            {
+                if (IsSockComError())
+                {
+                    log?.LogError("RPC exception");
+                    return g_sock_com_err;
+                }
+                return (int)RobotError.ERR_RPC_ERROR;
+            }
+        }
+
+        /**
+         * @brief 打磨头设置速度限制
+         * @param [in] velLmt 速度限制（透传，单位由打磨头决定）
+         * @return 错误码
+         */
+        public int SetPolishVelLimit(int velLmt)
+        {
+            if (IsSockComError())
+            {
+                return g_sock_com_err;
+            }
+            try
+            {
+                int rtn = proxy.SetPolishVelLimit(velLmt);
+                log?.LogInfo($"SetPolishVelLimit({velLmt}) : {rtn}");
+                return rtn;
+            }
+            catch
+            {
+                if (IsSockComError())
+                {
+                    log?.LogError("RPC exception");
+                    return g_sock_com_err;
+                }
+                return (int)RobotError.ERR_RPC_ERROR;
+            }
+        }
+
+        /**
+         * @brief 获取打磨头实时状态反馈
+         * @param [out] polishType 当前生效类型 101-赛威德 102-大儒DFC 103-舒能EFC 104-法奥EFC-200
+         * @param [out] errorCode 打磨头错误码 0-无错误 其他-打磨头错误码
+         * @param [out] actualTorque 当前反馈的打磨力矩（int16，单位由打磨头决定）
+         * @param [out] actualPos 当前反馈的打磨位置（double，单位由打磨头决定）
+         * @return 错误码
+         */
+        public int GetPolishingState(ref int polishType, ref int errorCode, ref int actualTorque, ref double actualPos)
+        {
+            if (IsSockComError())
+            {
+                return g_sock_com_err;
+            }
+            try
+            {
+                object[] result = proxy.GetPolishingState();
+                int errcode = (int)result[0];
+                if (errcode == 0)
+                {
+                    polishType = (int)result[1];
+                    errorCode = (int)result[2];
+                    actualTorque = (int)result[3];
+                    actualPos = Convert.ToDouble(result[4]);
+                }
+                log?.LogInfo($"GetPolishingState(ref {polishType}, ref {errorCode}, ref {actualTorque}, ref {actualPos}) : {errcode}");
+                return errcode;
             }
             catch
             {

@@ -4647,23 +4647,83 @@ namespace testFrRobot
             }
         }
 
+        /// <summary>
+        /// 4.0.3 打磨接口测试：使能→清错→力矩清零→设类型/限位/模式/目标值→读状态→去使能
+        /// 注：所有 set 参数仅透传，单位/取值范围由具体打磨头决定，测试值仅作示例
+        /// </summary>
+        public void TestPolishing()
+        {
+            int rtn;
+
+            rtn = robot.PolishingDeviceEnable(1);
+            Console.WriteLine($"PolishingDeviceEnable(1) rtn={rtn}");
+            Thread.Sleep(200);
+
+            rtn = robot.PolishingClearError();
+            Console.WriteLine($"PolishingClearError rtn={rtn}");
+
+            rtn = robot.PolishingTorqueSensorReset();
+            Console.WriteLine($"PolishingTorqueSensorReset rtn={rtn}");
+
+            rtn = robot.SetPolishType(101);
+            Console.WriteLine($"SetPolishType(101) rtn={rtn}");
+
+            rtn = robot.SetPolishPosLimit(0, 100);
+            Console.WriteLine($"SetPolishPosLimit(0,100) rtn={rtn}");
+
+            rtn = robot.SetPolishVelLimit(100);
+            Console.WriteLine($"SetPolishVelLimit(100) rtn={rtn}");
+
+            rtn = robot.PolishingSetOperationMode(1);
+            Console.WriteLine($"PolishingSetOperationMode(1) rtn={rtn}");
+
+            rtn = robot.PolishingSetTargetVelocity(50);
+            Console.WriteLine($"PolishingSetTargetVelocity(50) rtn={rtn}");
+
+            rtn = robot.PolishingSetTargetTorque(10);
+            Console.WriteLine($"PolishingSetTargetTorque(10) rtn={rtn}");
+
+            rtn = robot.PolishingSetTargetPosition(10);
+            Console.WriteLine($"PolishingSetTargetPosition(10) rtn={rtn}");
+
+            rtn = robot.PolishingSetTargetTouchForce(10);
+            Console.WriteLine($"PolishingSetTargetTouchForce(10) rtn={rtn}");
+
+            rtn = robot.PolishingSetTargetTouchTime(100);
+            Console.WriteLine($"PolishingSetTargetTouchTime(100) rtn={rtn}");
+
+            rtn = robot.PolishingSetWorkPieceWeight(1000);
+            Console.WriteLine($"PolishingSetWorkPieceWeight(1000) rtn={rtn}");
+
+            int polishType = 0, errorCode = 0, actualTorque = 0;
+            double actualPos = 0;
+            rtn = robot.GetPolishingState(ref polishType, ref errorCode, ref actualTorque, ref actualPos);
+            Console.WriteLine($"GetPolishingState rtn={rtn} type={polishType} err={errorCode} torque={actualTorque} pos={actualPos}");
+
+            rtn = robot.PolishingDeviceEnable(0);
+            Console.WriteLine($"PolishingDeviceEnable(0) rtn={rtn}");
+        }
+
         private void button104_Click(object sender, EventArgs e)
         {
             //403测试函数
             //TestFileTransfer403();     // 文件传输功能一致性：下载→删除→重下→上传→MD5 校验，失败码核对
+            //TestPolishing();           // 4.0.3 打磨接口：使能→清错→力矩清零→设类型/限位/模式/目标值→读状态
+            //testLasertrackWave();
+            
 
             //402测试函数
 
             //TestGetRobotDHParam();
             //TestWeaveSetParaWithParam();
-            int[] rcvdata = new int[130];
-            for (int i = 1; i <= 100; i++)
-            {
-                robot.GetAxleGenComCycleData(20, ref rcvdata);
+            //int[] rcvdata = new int[130];
+            //for (int i = 1; i <= 100; i++)
+            //{
+            //    robot.GetAxleGenComCycleData(20, ref rcvdata);
 
-                //TestWeldSetParam();      // 4.0.2 焊机设置测试(PLC D242~D249、D257.2)
-                //TestWeldFeedback();      // 4.0.2 焊机反馈打印测试(电压/电流/送丝/协同/故障码)
-            }
+            //TestWeldSetParam();      // 4.0.2 焊机设置测试(PLC D242~D249、D257.2)
+            //TestWeldFeedback();      // 4.0.2 焊机反馈打印测试(电压/电流/送丝/协同/故障码)
+            //}
             //TestAxleSucker();        // 4.0.2 末端吸盘接口
             //TestSetCartOffsetRT();   // 弹窗输入 y 偏移(后台MoveL往返)，点取消结束
             //TestDataPackageUpgrade();  // 上传数据数据备份包上传升级
@@ -11923,6 +11983,52 @@ public int RunTrajectoryJ(string localFilePath = "D://zUP/horse.txt", string rem
             rtn = robot.WaitAxleSuckerState(1, 6000, 0, 0);
             Console.WriteLine($"WaitAxleSuckerState: {rtn}");
 
+        }
+
+
+        void testLasertrackWave()
+        {
+            JointPos startjointPos = new JointPos(-81.758, -109.846, 123.298, -102.831, -85.423, -99.983);
+            DescPose startdescPose = new DescPose(-184.906, 314.881, 49.158, 0.081, 5.064, 19.468);
+
+            JointPos j1 = new JointPos(-83.296, -109.024, 128.239, -108.472, -85.441, -101.526);
+            JointPos j2 = new JointPos(-66.522, -99.510, 121.805, -112.900, -85.421, -84.698);
+            DescPose desc_pos1 = new DescPose(-175.533, 313.407, 12.851, 0.081, 5.064, 19.468);
+            DescPose desc_pos2 = new DescPose(-286.763, 314.877, 12.771, 0.080, 5.064, 19.468);
+            DescPose offset_pos = new DescPose(0, 0, 0, 0, 0, 0);
+            ExaxisPos epos = new ExaxisPos(0, 0, 0, 0);
+            int tool = 1;
+            int user = 0;
+            float vel = 2.0f;
+            float acc = 100.0f;
+            float ovl = 100.0f;
+            float oacc = 100.0f;
+            float blendT = -1.0f;
+            float blendR = -1.0f;
+            byte flag = 0;
+            byte search = 0;
+            int blendMode = 0;
+            int velAccMode = 0;
+            robot.SetSpeed(20);
+
+            int rtn = robot.MoveJ(startjointPos, startdescPose, tool, user, vel, acc, ovl, epos, blendT, flag, offset_pos);
+            Console.WriteLine($"movej errcode:{rtn}");
+
+            rtn = robot.MoveJ(j1, desc_pos1, tool, user, vel, acc, ovl, epos, blendT, flag, offset_pos);
+            Console.WriteLine($"movej errcode:{rtn}");
+
+            rtn = robot.WeaveStart(0);
+            Console.WriteLine($"WeaveStart rtn is {rtn}");
+
+            robot.LaserTrackingTrackOnOff(1, 6);
+
+            rtn = robot.MoveL(j2, desc_pos2, tool, user, vel, acc, ovl, blendR, blendMode, epos, search, flag, offset_pos, oacc, velAccMode, 0, 10);
+            Console.WriteLine($"movel errcode:{rtn}");
+
+            robot.LaserTrackingTrackOnOff(0, 6);
+
+            rtn = robot.WeaveEnd(0);
+            Console.WriteLine($"WeaveEnd rtn is {rtn}");
         }
 
     }
