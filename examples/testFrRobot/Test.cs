@@ -23,6 +23,7 @@ using static System.Net.Mime.MediaTypeNames;
 using System.Reflection;
 using static System.Windows.Forms.AxHost;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.Rebar;
+using Microsoft.VisualBasic.ApplicationServices;
 namespace testFrRobot
 {
     public partial class Test : Form
@@ -4804,6 +4805,8 @@ namespace testFrRobot
             int loadRtn_FR = robot.LoadCtrlOpenLUA(1);
             Console.WriteLine($"LoadCtrlOpenLUA(1) rtn={loadRtn_FR}");
 
+            robot.Sleep(2000);
+
             Console.WriteLine($"PolishingSetOperationMode(2) rtn={robot.PolishingSetOperationMode(2)}");
             Console.WriteLine($"PolishingDeviceEnable(1) rtn={robot.PolishingDeviceEnable(1)}");
             Console.WriteLine($"PolishingClearError rtn={robot.PolishingClearError()}");
@@ -4824,15 +4827,31 @@ namespace testFrRobot
             JointPos jointB = new JointPos(-172.690, -94.246, -114.619, -57.090, 90.254, 75.999);
             DescPose descB = new DescPose(-499.011, 66.706, 292.403, -179.266, 3.986, 21.345);
 
-            const int cycleCount = 5;
-            for (int i = 0; i < cycleCount; i++)
+            Stopwatch sw = Stopwatch.StartNew();
+            TimeSpan runTime = TimeSpan.FromHours(2);
+            int cycle = 0;
+            int pType = 0;
+            int pErr = 0;
+            int pTorque = 0;
+            double pPos = 0.0;
+
+            while (sw.Elapsed < runTime)
             {
-                Console.WriteLine($"---- FR cycle {i + 1}/{cycleCount} ----");
+                cycle++;
+                Console.WriteLine($"---- FR cycle {cycle}  elapsed={sw.Elapsed.TotalMinutes:F1}min ----");
+
                 Console.WriteLine($"PolishingSetTargetTorque(50) rtn={robot.PolishingSetTargetTorque(50)}");
-                Console.WriteLine($"MoveL(A) rtn={robot.MoveL(jointA, descA, 0, 0, 100, 100, 100, -1, exaxisPos, 0, 0, offdese, 1, 1)}");
+                Console.WriteLine($"MoveL(A) rtn={robot.MoveL(jointA, descA, 0, 0, 100, 100, 100, -1, -1, exaxisPos, 0, 0, offdese, 100, 0, 0, 10)}");
+                int stRtn = robot.GetPolishingState(ref pType, ref pErr, ref pTorque, ref pPos);
+                Console.WriteLine($"[state1] cycle={cycle} rtn={stRtn} type={pType} err={pErr} torque={pTorque} pos={pPos:F3}");
+
                 Console.WriteLine($"PolishingSetTargetTorque(100) rtn={robot.PolishingSetTargetTorque(100)}");
-                Console.WriteLine($"MoveL(B) rtn={robot.MoveL(jointB, descB, 0, 0, 100, 100, 100, -1, exaxisPos, 0, 0, offdese, 1, 1)}");
+                Console.WriteLine($"MoveL(B) rtn={robot.MoveL(jointB, descB, 0, 0, 100, 100, 100, -1, -1, exaxisPos, 0, 0, offdese, 100, 0, 0, 10)}");
+                stRtn = robot.GetPolishingState(ref pType, ref pErr, ref pTorque, ref pPos);
+                Console.WriteLine($"[state2] cycle={cycle} rtn={stRtn} type={pType} err={pErr} torque={pTorque} pos={pPos:F3}");
             }
+
+            Console.WriteLine($"FRpolishtest finished: cycles={cycle}, elapsed={sw.Elapsed.TotalMinutes:F1}min");
 
             Console.WriteLine($"PolishingDeviceEnable(0) rtn={robot.PolishingDeviceEnable(0)}");
         }
@@ -4844,9 +4863,9 @@ namespace testFrRobot
             //TestSWDPolishing();        // 赛威德(101)：开放协议 CtrlDev_SWDPOLISH.lua，全部接口(除位置/速度限制)
             //TestSHUNERPolishing();     // 舒能(103)：开放协议 CtrlDev_SHUNERPOLISH.lua，位置限制/力矩/工件质量
             //TestFAIRINOPolishing();    // 法奥(104)：开放协议 CtrlDev_FAIRINOPOLISH.lua，使能/清错/模式/限制/力矩/质量
-            //FRpolishtest();           // 法奥(104)联动：模式2/使能/清错/质量2000/位置0~30000/速度500，MoveJ 后两点往复切换力矩50/100
+            FRpolishtest();           // 法奥(104)联动：模式2/使能/清错/质量2000/位置0~30000/速度500，MoveJ 后两点往复切换力矩50/100
             //testLasertrackWave();
-            
+
 
             //402测试函数
 
