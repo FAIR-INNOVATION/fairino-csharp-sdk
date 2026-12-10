@@ -4786,6 +4786,57 @@ namespace testFrRobot
             Console.WriteLine($"PolishingDeviceEnable(0) rtn={robot.PolishingDeviceEnable(0)}");
         }
 
+        /// <summary>
+        /// FR 打磨联动测试（基于现场 Lua）：模式2 + 使能 + 清错 + 工件质量2000 +
+        /// 位置限制0~30000 + 速度限制500，MoveJ 到起始点后在两点间往复，
+        /// 往复过程中切换目标接触力 50/100（原 Lua 为无限循环，本用例限定 5 次）。
+        /// </summary>
+        public void FRpolishtest()
+        {
+            Console.WriteLine("========== FR Polish Test (Fairino 104) ==========");
+            Console.WriteLine($"SetPolishType(104) rtn={robot.SetPolishType(104)}");
+            int uploadRtn_FR = robot.OpenLuaUpload("D://zUP/openlua/CtrlDev_FAIRINOPOLISH.lua");
+            Console.WriteLine($"OpenLuaUpload(CtrlDev_FAIRINOPOLISH.lua) rtn={uploadRtn_FR}");
+            int nameRtn_FR = robot.SetCtrlOpenLUAName(1, "CtrlDev_FAIRINOPOLISH.lua");
+            Console.WriteLine($"SetCtrlOpenLUAName(1,CtrlDev_FAIRINOPOLISH.lua) rtn={nameRtn_FR}");
+            int unloadRtn_FR = robot.UnloadCtrlOpenLUA(1);
+            Console.WriteLine($"UnloadCtrlOpenLUA(1) rtn={unloadRtn_FR}");
+            int loadRtn_FR = robot.LoadCtrlOpenLUA(1);
+            Console.WriteLine($"LoadCtrlOpenLUA(1) rtn={loadRtn_FR}");
+
+            Console.WriteLine($"PolishingSetOperationMode(2) rtn={robot.PolishingSetOperationMode(2)}");
+            Console.WriteLine($"PolishingDeviceEnable(1) rtn={robot.PolishingDeviceEnable(1)}");
+            Console.WriteLine($"PolishingClearError rtn={robot.PolishingClearError()}");
+            Console.WriteLine($"PolishingSetWorkPieceWeight(2000) rtn={robot.PolishingSetWorkPieceWeight(2000)}");
+            Console.WriteLine($"SetPolishPosLimit(0,30000) rtn={robot.SetPolishPosLimit(0, 30000)}");
+            Console.WriteLine($"SetPolishVelLimit(500) rtn={robot.SetPolishVelLimit(500)}");
+
+            ExaxisPos exaxisPos = new ExaxisPos(0, 0, 0, 0);
+            DescPose offdese = new DescPose(0, 0, 0, 0, 0, 0);
+
+            JointPos startJoint = new JointPos(-148.746, -86.272, -108.480, -68.658, 89.742, 102.035);
+            DescPose startDesc = new DescPose(-467.351, -130.931, 387.750, 178.872, 6.499, 19.140);
+            Console.WriteLine($"MoveJ(start) rtn={robot.MoveJ(startJoint, startDesc, 0, 0, 100, 100, 100, exaxisPos, -1, 0, offdese)}");
+            Thread.Sleep(1000);
+
+            JointPos jointA = new JointPos(-146.636, -97.830, -111.163, -55.043, 89.964, 102.031);
+            DescPose descA = new DescPose(-502.134, -174.794, 292.532, 178.788, 5.840, 21.269);
+            JointPos jointB = new JointPos(-172.690, -94.246, -114.619, -57.090, 90.254, 75.999);
+            DescPose descB = new DescPose(-499.011, 66.706, 292.403, -179.266, 3.986, 21.345);
+
+            const int cycleCount = 5;
+            for (int i = 0; i < cycleCount; i++)
+            {
+                Console.WriteLine($"---- FR cycle {i + 1}/{cycleCount} ----");
+                Console.WriteLine($"PolishingSetTargetTorque(50) rtn={robot.PolishingSetTargetTorque(50)}");
+                Console.WriteLine($"MoveL(A) rtn={robot.MoveL(jointA, descA, 0, 0, 100, 100, 100, -1, exaxisPos, 0, 0, offdese, 1, 1)}");
+                Console.WriteLine($"PolishingSetTargetTorque(100) rtn={robot.PolishingSetTargetTorque(100)}");
+                Console.WriteLine($"MoveL(B) rtn={robot.MoveL(jointB, descB, 0, 0, 100, 100, 100, -1, exaxisPos, 0, 0, offdese, 1, 1)}");
+            }
+
+            Console.WriteLine($"PolishingDeviceEnable(0) rtn={robot.PolishingDeviceEnable(0)}");
+        }
+
         private void button104_Click(object sender, EventArgs e)
         {
             //403测试函数
@@ -4793,6 +4844,7 @@ namespace testFrRobot
             //TestSWDPolishing();        // 赛威德(101)：开放协议 CtrlDev_SWDPOLISH.lua，全部接口(除位置/速度限制)
             //TestSHUNERPolishing();     // 舒能(103)：开放协议 CtrlDev_SHUNERPOLISH.lua，位置限制/力矩/工件质量
             //TestFAIRINOPolishing();    // 法奥(104)：开放协议 CtrlDev_FAIRINOPOLISH.lua，使能/清错/模式/限制/力矩/质量
+            //FRpolishtest();           // 法奥(104)联动：模式2/使能/清错/质量2000/位置0~30000/速度500，MoveJ 后两点往复切换力矩50/100
             //testLasertrackWave();
             
 
