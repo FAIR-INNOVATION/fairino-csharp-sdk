@@ -4827,31 +4827,43 @@ namespace testFrRobot
             JointPos jointB = new JointPos(-172.690, -94.246, -114.619, -57.090, 90.254, 75.999);
             DescPose descB = new DescPose(-499.011, 66.706, 292.403, -179.266, 3.986, 21.345);
 
-            Stopwatch sw = Stopwatch.StartNew();
-            TimeSpan runTime = TimeSpan.FromHours(2);
-            int cycle = 0;
+            const int cycleCount = 1000;          // 运行次数，按测试时长需要调整
+            int finishedCycles = 0;
+
+            // 运动放在后台线程执行，主线程同步打印状态反馈
+            Thread motion = new Thread(() =>
+            {
+                for (int i = 0; i < cycleCount; i++)
+                {
+                    Console.WriteLine($"---- FR cycle {i + 1}/{cycleCount} ----");
+
+                    Console.WriteLine($"PolishingSetTargetTorque(50) rtn={robot.PolishingSetTargetTorque(50)}");
+                    Console.WriteLine($"MoveL(A) rtn={robot.MoveL(jointA, descA, 0, 0, 100, 100, 100, -1, -1, exaxisPos, 0, 0, offdese, 100, 0, 0, 10)}");
+
+                    Console.WriteLine($"PolishingSetTargetTorque(100) rtn={robot.PolishingSetTargetTorque(100)}");
+                    Console.WriteLine($"MoveL(B) rtn={robot.MoveL(jointB, descB, 0, 0, 100, 100, 100, -1, -1, exaxisPos, 0, 0, offdese, 100, 0, 0, 10)}");
+
+                    finishedCycles = i + 1;
+                }
+            });
+            motion.IsBackground = true;
+            motion.Start();
+
             int pType = 0;
             int pErr = 0;
             int pTorque = 0;
             double pPos = 0.0;
 
-            while (sw.Elapsed < runTime)
+            // 主线程每 500ms 同步调用一次 GetPolishingState 并打印，直到运动循环结束
+            while (motion.IsAlive)
             {
-                cycle++;
-                Console.WriteLine($"---- FR cycle {cycle}  elapsed={sw.Elapsed.TotalMinutes:F1}min ----");
-
-                Console.WriteLine($"PolishingSetTargetTorque(50) rtn={robot.PolishingSetTargetTorque(50)}");
-                Console.WriteLine($"MoveL(A) rtn={robot.MoveL(jointA, descA, 0, 0, 100, 100, 100, -1, -1, exaxisPos, 0, 0, offdese, 100, 0, 0, 10)}");
                 int stRtn = robot.GetPolishingState(ref pType, ref pErr, ref pTorque, ref pPos);
-                Console.WriteLine($"[state1] cycle={cycle} rtn={stRtn} type={pType} err={pErr} torque={pTorque} pos={pPos:F3}");
-
-                Console.WriteLine($"PolishingSetTargetTorque(100) rtn={robot.PolishingSetTargetTorque(100)}");
-                Console.WriteLine($"MoveL(B) rtn={robot.MoveL(jointB, descB, 0, 0, 100, 100, 100, -1, -1, exaxisPos, 0, 0, offdese, 100, 0, 0, 10)}");
-                stRtn = robot.GetPolishingState(ref pType, ref pErr, ref pTorque, ref pPos);
-                Console.WriteLine($"[state2] cycle={cycle} rtn={stRtn} type={pType} err={pErr} torque={pTorque} pos={pPos:F3}");
+                Console.WriteLine($"[state] cycle={finishedCycles}/{cycleCount} rtn={stRtn} type={pType} err={pErr} torque={pTorque} pos={pPos:F3}");
+                Thread.Sleep(500);
             }
+            motion.Join();
 
-            Console.WriteLine($"FRpolishtest finished: cycles={cycle}, elapsed={sw.Elapsed.TotalMinutes:F1}min");
+            Console.WriteLine($"FRpolishtest finished: cycles={finishedCycles}/{cycleCount}");
 
             Console.WriteLine($"PolishingDeviceEnable(0) rtn={robot.PolishingDeviceEnable(0)}");
         }
