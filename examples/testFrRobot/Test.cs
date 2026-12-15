@@ -4681,22 +4681,22 @@ namespace testFrRobot
             Console.WriteLine($"UnloadCtrlOpenLUA(1) rtn={unloadRtn_SWD}");
             int loadRtn_SWD = robot.LoadCtrlOpenLUA(1);
             Console.WriteLine($"LoadCtrlOpenLUA(1) rtn={loadRtn_SWD}");
-
+            robot.Sleep(2000);
             Console.WriteLine($"PolishingDeviceEnable(1) rtn={robot.PolishingDeviceEnable(1)}");
             Console.WriteLine($"PolishingClearError rtn={robot.PolishingClearError()}");
             Console.WriteLine($"PolishingTorqueSensorReset rtn={robot.PolishingTorqueSensorReset()}");
 
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < 10; i++)
             {
                 int vel = 20 + i * 10;
                 int torque = 5 + i * 5;
-                int pos = 10 + i * 10;
+                int pos = 1 + i * 1;
                 int mode = i % 3;
                 int touchForce = 5 + i * 5;
                 int touchTime = 100 + i * 100;
                 int weight = 1000 + i * 1000;
 
-                Console.WriteLine($"---- SWD cycle {i + 1}/5 ----");
+                Console.WriteLine($"---- SWD cycle {i + 1}/10 ----");
                 Console.WriteLine($"PolishingSetTargetVelocity({vel}) rtn={robot.PolishingSetTargetVelocity(vel)}");
                 Console.WriteLine($"PolishingSetTargetTorque({torque}) rtn={robot.PolishingSetTargetTorque(torque)}");
                 Console.WriteLine($"PolishingSetTargetPosition({pos}) rtn={robot.PolishingSetTargetPosition(pos)}");
@@ -4712,30 +4712,30 @@ namespace testFrRobot
         }
 
         /// <summary>
-        /// 舒能(103)打磨测试：开放协议 CtrlDev_SHUNERPOLISH.lua
+        /// 舒能(103)打磨测试：开放协议 CtrlDev_SUHNERPOLISH.lua
         /// 覆盖 SetPolishPosLimit、PolishingSetTargetTorque、PolishingSetWorkPieceWeight、GetPolishingState
         /// </summary>
-        public void TestSHUNERPolishing()
+        public void TestSUHNERPolishing()
         {
             Console.WriteLine("========== SHUNER(103) Polishing Test ==========");
             Console.WriteLine($"SetPolishType(103) rtn={robot.SetPolishType(103)}");
-            int uploadRtn_SHUNER = robot.OpenLuaUpload("D://zUP/openlua/CtrlDev_SHUNERPOLISH.lua");
+            int uploadRtn_SHUNER = robot.OpenLuaUpload("D://zUP/openlua/CtrlDev_SUHNERPOLISH.lua");
             Console.WriteLine($"OpenLuaUpload(CtrlDev_SHUNERPOLISH.lua) rtn={uploadRtn_SHUNER}");
-            int nameRtn_SHUNER = robot.SetCtrlOpenLUAName(1, "CtrlDev_SHUNERPOLISH.lua");
+            int nameRtn_SHUNER = robot.SetCtrlOpenLUAName(1, "CtrlDev_SUHNERPOLISH.lua");
             Console.WriteLine($"SetCtrlOpenLUAName(1,CtrlDev_SHUNERPOLISH.lua) rtn={nameRtn_SHUNER}");
             int unloadRtn_SHUNER = robot.UnloadCtrlOpenLUA(1);
             Console.WriteLine($"UnloadCtrlOpenLUA(1) rtn={unloadRtn_SHUNER}");
             int loadRtn_SHUNER = robot.LoadCtrlOpenLUA(1);
             Console.WriteLine($"LoadCtrlOpenLUA(1) rtn={loadRtn_SHUNER}");
-
-            for (int i = 0; i < 5; i++)
+            robot.Sleep(2000);
+            for (int i = 0; i < 10; i++)
             {
                 int minPos = -50 - i * 10;
                 int maxPos = 50 + i * 10;
                 int torque = 5 + i * 5;
                 int weight = 1000 + i * 1000;
 
-                Console.WriteLine($"---- SHUNER cycle {i + 1}/5 ----");
+                Console.WriteLine($"---- SHUNER cycle {i + 1}/10 ----");
                 Console.WriteLine($"SetPolishPosLimit({minPos},{maxPos}) rtn={robot.SetPolishPosLimit(minPos, maxPos)}");
                 Console.WriteLine($"PolishingSetTargetTorque({torque}) rtn={robot.PolishingSetTargetTorque(torque)}");
                 Console.WriteLine($"PolishingSetWorkPieceWeight({weight}) rtn={robot.PolishingSetWorkPieceWeight(weight)}");
@@ -4761,7 +4761,7 @@ namespace testFrRobot
             Console.WriteLine($"UnloadCtrlOpenLUA(1) rtn={unloadRtn_FAIRINO}");
             int loadRtn_FAIRINO = robot.LoadCtrlOpenLUA(1);
             Console.WriteLine($"LoadCtrlOpenLUA(1) rtn={loadRtn_FAIRINO}");
-
+            robot.Sleep(2000);
             Console.WriteLine($"PolishingDeviceEnable(1) rtn={robot.PolishingDeviceEnable(1)}");
             Console.WriteLine($"PolishingClearError rtn={robot.PolishingClearError()}");
 
@@ -4769,8 +4769,8 @@ namespace testFrRobot
             {
                 int mode = i % 3;
                 int velLmt = 50 + i * 10;
-                int minPos = -40 - i * 10;
-                int maxPos = 40 + i * 10;
+                int minPos = i * 10;
+                int maxPos = i * 1000;
                 int torque = 5 + i * 5;
                 int weight = 1000 + i * 1000;
 
@@ -4827,7 +4827,7 @@ namespace testFrRobot
             JointPos jointB = new JointPos(-172.690, -94.246, -114.619, -57.090, 90.254, 75.999);
             DescPose descB = new DescPose(-499.011, 66.706, 292.403, -179.266, 3.986, 21.345);
 
-            const int cycleCount = 1000;          // 运行次数，按测试时长需要调整
+            const int cycleCount = 50000;          // 运行次数，按测试时长需要调整
             int finishedCycles = 0;
 
             // 运动放在后台线程执行，主线程同步打印状态反馈
@@ -4873,10 +4873,11 @@ namespace testFrRobot
             //403测试函数
             //TestFileTransfer403();     // 文件传输功能一致性：下载→删除→重下→上传→MD5 校验，失败码核对
             //TestSWDPolishing();        // 赛威德(101)：开放协议 CtrlDev_SWDPOLISH.lua，全部接口(除位置/速度限制)
-            //TestSHUNERPolishing();     // 舒能(103)：开放协议 CtrlDev_SHUNERPOLISH.lua，位置限制/力矩/工件质量
+            //TestSUHNERPolishing();     // 舒能(103)：开放协议 CtrlDev_SHUNERPOLISH.lua，位置限制/力矩/工件质量
             //TestFAIRINOPolishing();    // 法奥(104)：开放协议 CtrlDev_FAIRINOPOLISH.lua，使能/清错/模式/限制/力矩/质量
             FRpolishtest();           // 法奥(104)联动：模式2/使能/清错/质量2000/位置0~30000/速度500，MoveJ 后两点往复切换力矩50/100
             //testLasertrackWave();
+            //TestWeaveRotAngle();
 
 
             //402测试函数
@@ -11826,6 +11827,74 @@ public int RunTrajectoryJ(string localFilePath = "D://zUP/horse.txt", string rem
 
             rtn = robot.WeaveEnd(0);
             Console.WriteLine($"WeaveEnd rtn is {rtn}");
+        }
+
+        /// <summary>
+        /// 403 摆动测试：平面三角波(0) + 垂直三角波(1) 两组参数，配合 MoveJ/MoveC 圆弧焊接。
+        /// </summary>
+        public int TestWeaveRotAngle()
+        {
+            int rtn = 0;
+
+            // 摆动参数 0：平面三角波
+            rtn = robot.WeaveSetPara(0, 0, 1.000000, 0, 5.000000, 0.000000, 0.000000, 0, 0, 0, 0, 0, 0.000000, 0.000000, 0.000000, 0.000000);
+            Console.WriteLine($"WeaveSetPara(0) rtn is {rtn}");
+
+            // 摆动参数 1：垂直三角波
+            rtn = robot.WeaveSetPara(1, 0, 1.000000, 0, 5.000000, 0.000000, 0.000000, 0, 0, 0, 0, 0, 30.000000, 30.000000, 0.000000, 0.000000);
+            Console.WriteLine($"WeaveSetPara(1) rtn is {rtn}");
+
+            JointPos j1 = new JointPos(-90.290, -102.484, 112.203, -99.719, -90.000, -0.290);
+            JointPos j2 = new JointPos(-79.122, -84.761, 95.701, -100.939, -90.000, 10.878);
+            JointPos j3 = new JointPos(-101.771, -90.013, 101.215, -101.202, -90.000, -11.771);
+            DescPose desc_pos1 = new DescPose(-100.002, 400.001, 300.004, -180.000, 0.000, 0.000);
+            DescPose desc_pos2 = new DescPose(-199.977, 499.972, 299.998, 179.999, 0.000, 0.000);
+            DescPose desc_pos3 = new DescPose(-0.026, 499.977, 300.000, -180.000, 0.000, -0.000);
+            DescPose offset_pos = new DescPose(0, 0, 0, 0, 0, 0);
+            ExaxisPos epos = new ExaxisPos(0, 0, 0, 0);
+
+            int tool = 1;
+            int user = 0;
+            float vel = 100.0f;
+            float acc = 100.0f;
+            float ovl = 20.0f;
+            float oacc = 100.0f;
+            float blendT = -1.0f;
+            float blendR = -1.0f;
+            byte flag = 0;
+            int velAccMode = 0;
+
+            robot.SetSpeed(10);
+
+            rtn = robot.MoveJ(j1, desc_pos1, tool, user, vel, acc, ovl, epos, blendT, flag, offset_pos);
+            Console.WriteLine($"movej errcode:{rtn}");
+
+            rtn = robot.WeaveStart(0);
+            Console.WriteLine($"WeaveStart(0) rtn is {rtn}");
+
+            rtn = robot.MoveC(j2, desc_pos2, tool, user, vel, acc, epos, flag, offset_pos,
+                              j3, desc_pos3, tool, user, vel, acc, epos, flag, offset_pos,
+                              ovl, blendR, oacc, velAccMode);
+            Console.WriteLine($"movec errcode:{rtn}");
+
+            rtn = robot.WeaveEnd(0);
+            Console.WriteLine($"WeaveEnd(0) rtn is {rtn}");
+
+            rtn = robot.MoveJ(j1, desc_pos1, tool, user, vel, acc, ovl, epos, blendT, flag, offset_pos);
+            Console.WriteLine($"movej errcode:{rtn}");
+
+            rtn = robot.WeaveStart(1);
+            Console.WriteLine($"WeaveStart(1) rtn is {rtn}");
+
+            rtn = robot.MoveC(j2, desc_pos2, tool, user, vel, acc, epos, flag, offset_pos,
+                              j3, desc_pos3, tool, user, vel, acc, epos, flag, offset_pos,
+                              ovl, blendR, oacc, velAccMode);
+            Console.WriteLine($"movec errcode:{rtn}");
+
+            rtn = robot.WeaveEnd(1);
+            Console.WriteLine($"WeaveEnd(1) rtn is {rtn}");
+
+            return 0;
         }
 
         /// <summary>
