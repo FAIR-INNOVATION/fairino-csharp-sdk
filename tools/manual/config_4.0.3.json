@@ -1,0 +1,117 @@
+{
+  "version": "4.0.3",
+  "date": "20261215",
+  "template": "D:/C#SDK/手册/4.0.2/RD36-协作机器人C#SDK用户手册版本更新(4.0.2)-V1.0-20261123.docx",
+  "output_dir": "D:/C#SDK/手册/4.0.3",
+  "output_name": "RD36-协作机器人C#SDK用户手册版本更新(4.0.3)-V1.0-20261215.docx",
+  "language": "zh",
+  "body_keep_indent": false,
+  "sdk_section_start": "11.121",
+  "changes": [
+    "新增打磨参数接口PolishingDeviceEnable()、PolishingClearError()、PolishingTorqueSensorReset()、PolishingSetTargetVelocity()、PolishingSetTargetTorque()、PolishingSetTargetPosition()、PolishingSetOperationMode()、PolishingSetTargetTouchForce()、PolishingSetTargetTouchTime()、PolishingSetWorkPieceWeight()、SetPolishType()、SetPolishPosLimit()、SetPolishVelLimit()、GetPolishingState()；",
+    "新增赛威德、舒能、法奥打磨头代码示例及法奥打磨联动代码示例；",
+    "修复FileUpLoad()、PointTableUpLoad()、PointTableDownLoad()、getMD5ByMD5CryptoService()中FileStream/Socket未及时释放的问题，接口参数及协议不变；",
+    "新增摆动测试代码示例TestWeaveRotAngle()；",
+    "“SDK_VERSION” 更新为 “C#SDK-V1.3.4 Web-4.0.3”。"
+  ],
+  "changed_apis": [],
+  "new_apis": [
+    {
+      "name": "PolishingDeviceEnable",
+      "title": "设置打磨工具使能状态",
+      "sdk_section": "11.121"
+    },
+    {
+      "name": "PolishingClearError",
+      "title": "清除打磨工具错误",
+      "sdk_section": "11.122"
+    },
+    {
+      "name": "PolishingTorqueSensorReset",
+      "title": "打磨工具力矩传感器清零",
+      "sdk_section": "11.123"
+    },
+    {
+      "name": "PolishingSetTargetVelocity",
+      "title": "设置目标速度",
+      "sdk_section": "11.124"
+    },
+    {
+      "name": "PolishingSetTargetTorque",
+      "title": "设置目标打磨接触力",
+      "sdk_section": "11.125"
+    },
+    {
+      "name": "PolishingSetTargetPosition",
+      "title": "设置目标伸出距离",
+      "sdk_section": "11.126"
+    },
+    {
+      "name": "PolishingSetOperationMode",
+      "title": "设置控制模式",
+      "sdk_section": "11.127"
+    },
+    {
+      "name": "PolishingSetTargetTouchForce",
+      "title": "打磨头设置目标接触力",
+      "sdk_section": "11.128"
+    },
+    {
+      "name": "PolishingSetTargetTouchTime",
+      "title": "打磨头设置接触力至设定力过渡时间",
+      "sdk_section": "11.129"
+    },
+    {
+      "name": "PolishingSetWorkPieceWeight",
+      "title": "打磨头设置工件质量",
+      "sdk_section": "11.130"
+    },
+    {
+      "name": "SetPolishType",
+      "title": "设置当前打磨头类型",
+      "sdk_section": "11.131"
+    },
+    {
+      "name": "SetPolishPosLimit",
+      "title": "打磨头设置位置限制",
+      "sdk_section": "11.132"
+    },
+    {
+      "name": "SetPolishVelLimit",
+      "title": "打磨头设置速度限制",
+      "sdk_section": "11.133"
+    },
+    {
+      "name": "GetPolishingState",
+      "title": "获取打磨头实时状态反馈",
+      "sdk_section": "11.134"
+    }
+  ],
+  "examples": [
+    {
+      "function": "TestSWDPolishing",
+      "title": "赛威德打磨头代码示例",
+      "sdk_section": "11.135"
+    },
+    {
+      "function": "TestSUHNERPolishing",
+      "title": "舒能打磨头代码示例",
+      "sdk_section": "11.136"
+    },
+    {
+      "function": "TestFAIRINOPolishing",
+      "title": "法奥打磨头代码示例",
+      "sdk_section": "11.137"
+    },
+    {
+      "function": "FRpolishtest",
+      "title": "法奥打磨联动代码示例",
+      "sdk_section": "11.138"
+    },
+    {
+      "function": "TestWeaveRotAngle",
+      "title": "摆动测试代码示例",
+      "sdk_section": "11.139"
+    }
+  ]
+}
