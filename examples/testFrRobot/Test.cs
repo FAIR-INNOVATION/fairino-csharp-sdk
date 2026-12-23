@@ -4581,7 +4581,7 @@ namespace testFrRobot
             Directory.CreateDirectory(downDir);
             Directory.CreateDirectory(verifyDir);
 
-            string tableName = "test_point_A.db";
+            string tableName = "point_table_A.db";
             string luaPath = Path.Combine(Path.GetTempPath(), "403_upload_test.lua");
             File.WriteAllText(luaPath, "-- 4.0.3 file transfer test\n");
 
@@ -4598,25 +4598,37 @@ namespace testFrRobot
                 string md5Before = GetFileMD5(firstFile);
                 Console.WriteLine($"downloaded {firstFile} size={new FileInfo(firstFile).Length} md5={md5Before}");
 
-                // 文件句柄已释放：删除后能重新下载
-                File.Delete(firstFile);
-                rtn = robot.PointTableDownLoad(tableName, downDir);
-                Console.WriteLine($"re-download after delete rtn={rtn}");
+                // 2. 先上传刚下载的文件（FileUpLoad 内部读文件，读完应关闭）
+                rtn = robot.PointTableUpLoad(firstFile);
+                Console.WriteLine($"PointTableUpLoad rtn={rtn}");
 
-                // 2. 上传刚下载的文件（FileUpLoad 内部读文件，读完应关闭）
-                if (File.Exists(firstFile))
+                // 3. 文件句柄已释放：删除后重新下载（控制器 20011 端口需准备时间，带延时重试）
+                File.Delete(firstFile);
+                int reRtn = -1;
+                for (int attempt = 1; attempt <= 3 && reRtn != 0; attempt++)
                 {
-                    rtn = robot.PointTableUpLoad(firstFile);
-                    Console.WriteLine($"PointTableUpLoad rtn={rtn}");
+                    Thread.Sleep(1000);
+                    reRtn = robot.PointTableDownLoad(tableName, downDir);
+                    Console.WriteLine($"[{DateTime.Now:HH:mm:ss.fff}] re-download after delete attempt={attempt} rtn={reRtn}");
                 }
 
-                // 3. 再下载一份，MD5 对比
-                rtn = robot.PointTableDownLoad(tableName, verifyDir);
+                // 4. 再下载一份到 verify 目录，MD5 对比（带延时重试，始终打印结果）
                 string secondFile = verifyDir + tableName;
-                if (rtn == 0 && File.Exists(secondFile))
+                int verifyRtn = -1;
+                for (int attempt = 1; attempt <= 3 && verifyRtn != 0; attempt++)
+                {
+                    Thread.Sleep(1000);
+                    verifyRtn = robot.PointTableDownLoad(tableName, verifyDir);
+                    Console.WriteLine($"[{DateTime.Now:HH:mm:ss.fff}] verify download attempt={attempt} rtn={verifyRtn}");
+                }
+                if (verifyRtn == 0 && File.Exists(secondFile))
                 {
                     string md5After = GetFileMD5(secondFile);
                     Console.WriteLine($"verify md5={md5After} match={(md5After == md5Before)}");
+                }
+                else
+                {
+                    Console.WriteLine($"verify download failed rtn={verifyRtn} exists={File.Exists(secondFile)}");
                 }
             }
 
@@ -4868,14 +4880,36 @@ namespace testFrRobot
             Console.WriteLine($"PolishingDeviceEnable(0) rtn={robot.PolishingDeviceEnable(0)}");
         }
 
+        /// <summary>
+        /// 4.0.3 实时状态循环打印测试：循环调用 GetRobotRealTimeState 并打印状态字段，
+        /// 用于在机器人运动时观察同一帧数据是否出现前半帧新、后半帧旧的情况。
+        /// </summary>
+        public void TestRobotRealTimeStateLoop()
+        {
+            const int loopCount = 1000;
+            const int intervalMs = 10;
+            ROBOT_STATE_PKG pkg = new ROBOT_STATE_PKG();
+
+            for (int i = 0; i < loopCount; i++)
+            {
+                int rtn = robot.GetRobotRealTimeState(ref pkg);
+                string jt = pkg.jt_cur_pos == null ? "null" : string.Join(",", pkg.jt_cur_pos.Select(v => v.ToString("F3")));
+                string tl = pkg.tl_cur_pos == null ? "null" : string.Join(",", pkg.tl_cur_pos.Select(v => v.ToString("F3")));
+                Console.WriteLine($"[{i + 1}/{loopCount}] {DateTime.Now:HH:mm:ss.fff} rtn={rtn} prog={pkg.program_state} rstate={pkg.robot_state} mode={pkg.robot_mode} main={pkg.main_code} sub={pkg.sub_code} tool={pkg.tool} user={pkg.user} jt=[{jt}] tl=[{tl}]");
+                Thread.Sleep(intervalMs);
+            }
+            Console.WriteLine("TestRobotRealTimeStateLoop finished.");
+        }
+
         private void button104_Click(object sender, EventArgs e)
         {
             //403测试函数
             //TestFileTransfer403();     // 文件传输功能一致性：下载→删除→重下→上传→MD5 校验，失败码核对
+            TestRobotRealTimeStateLoop();   // 实时状态循环打印：GetRobotRealTimeState 连续采样
             //TestSWDPolishing();        // 赛威德(101)：开放协议 CtrlDev_SWDPOLISH.lua，全部接口(除位置/速度限制)
             //TestSUHNERPolishing();     // 舒能(103)：开放协议 CtrlDev_SHUNERPOLISH.lua，位置限制/力矩/工件质量
             //TestFAIRINOPolishing();    // 法奥(104)：开放协议 CtrlDev_FAIRINOPOLISH.lua，使能/清错/模式/限制/力矩/质量
-            FRpolishtest();           // 法奥(104)联动：模式2/使能/清错/质量2000/位置0~30000/速度500，MoveJ 后两点往复切换力矩50/100
+            //FRpolishtest();           // 法奥(104)联动：模式2/使能/清错/质量2000/位置0~30000/速度500，MoveJ 后两点往复切换力矩50/100
             //testLasertrackWave();
             //TestWeaveRotAngle();
 

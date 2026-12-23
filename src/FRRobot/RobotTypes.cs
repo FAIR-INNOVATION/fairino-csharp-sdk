@@ -497,6 +497,10 @@ namespace fairino
             driverComError = new byte[6];
             axleGenComData = new byte[130];
         }
+        internal ROBOT_STATE_PKG ShallowClone()
+        {
+            return (ROBOT_STATE_PKG)MemberwiseClone();
+        }
     }
 
     enum RobotError

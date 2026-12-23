@@ -228,7 +228,14 @@ namespace fairino
                 //pkg = null;
                 return g_sock_com_err;
             }
-            pkg = robot_state_pkg;
+            if (_cndeClient != null)
+            {
+                pkg = _cndeClient.GetStateSnapshot();
+            }
+            else
+            {
+                pkg = robot_state_pkg;
+            }
             return 0;
         }
 
@@ -28954,7 +28961,7 @@ namespace fairino
         }
 
         /**
-         * @brief 设置目标速度
+         * @brief 设置打磨目标速度
          * @param [in] vel 目标速度值（透传，单位由打磨头决定）
          * @return 错误码
          */
@@ -29010,7 +29017,7 @@ namespace fairino
         }
 
         /**
-         * @brief 设置目标伸出距离
+         * @brief 设置打磨目标伸出距离
          * @param [in] pos 目标位置（透传，单位由打磨头决定）
          * @return 错误码
          */
@@ -29038,7 +29045,7 @@ namespace fairino
         }
 
         /**
-         * @brief 设置控制模式
+         * @brief 设置打磨头控制模式
          * @param [in] mode 控制模式（透传，数值含义由打磨头决定）
          * @return 错误码
          */

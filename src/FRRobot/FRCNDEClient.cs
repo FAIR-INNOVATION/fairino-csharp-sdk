@@ -22,6 +22,7 @@ internal class FRCNDEClient
     private byte _sendCount = 0;
     private int _robotStatePeriod = 8;   // 默认500ms，与C++一致
     private readonly object _recvLock = new object();
+    private readonly object _stateLock = new object();
     private ROBOT_STATE_PKG _robotStatePkg;
     private bool _isConnected = false;      // 是否已成功连接并启动
     private bool _startSent = false;        // 是否已发送 START 帧
@@ -440,7 +441,10 @@ internal class FRCNDEClient
             Console.WriteLine($"SendCNDEOutputConfig ret {ret}");
             if (ret != 0) return ret;
         }
-        ClearAllFields();
+        lock (_stateLock)
+        {
+            ClearAllFields();
+        }
         // 2. 发送开始帧
         ret = SetCNDEStart();
         if (ret != 0) return ret;
@@ -1092,33 +1096,44 @@ internal class FRCNDEClient
 
     private void ParseRobotState(List<byte> data)
     {
-        int offset = 0;
-        //Console.WriteLine($"[ParseRobotState] Total data bytes = {data.Count}");
-        foreach (var state in _configStates)
+        lock (_stateLock)
         {
-            if (!_allStates.TryGetValue(state, out var meta))
-                continue;
-
-            int size = GetTypeSize(meta.CndeType);
-            //Console.WriteLine($"[Parse] State {state}: expected size = {size}, current offset = {offset}");
-
-            if (offset + size > data.Count)
+            int offset = 0;
+            //Console.WriteLine($"[ParseRobotState] Total data bytes = {data.Count}");
+            foreach (var state in _configStates)
             {
-                Console.WriteLine($"[Parse] ERROR: offset+size exceeds data length!");
-                break;
+                if (!_allStates.TryGetValue(state, out var meta))
+                    continue;
+
+                int size = GetTypeSize(meta.CndeType);
+                //Console.WriteLine($"[Parse] State {state}: expected size = {size}, current offset = {offset}");
+
+                if (offset + size > data.Count)
+                {
+                    Console.WriteLine($"[Parse] ERROR: offset+size exceeds data length!");
+                    break;
+                }
+
+                byte[] raw = data.GetRange(offset, size).ToArray();
+                //Console.WriteLine($"[Parse] Raw data ({size} bytes): {BitConverter.ToString(raw)}");
+
+                offset += size;
+                SetStateValue(meta, raw);
+
+                //if (state == RobotState.SpeedScaleManual)
+                //{
+                //    double val = BitConverter.ToDouble(raw, 0);
+                //    Console.WriteLine($"SpeedScaleManual raw double: {val}");
+                //}
             }
+        }
+    }
 
-            byte[] raw = data.GetRange(offset, size).ToArray();
-            //Console.WriteLine($"[Parse] Raw data ({size} bytes): {BitConverter.ToString(raw)}");
-
-            offset += size;
-            SetStateValue(meta, raw);
-
-            //if (state == RobotState.SpeedScaleManual)
-            //{
-            //    double val = BitConverter.ToDouble(raw, 0);
-            //    Console.WriteLine($"SpeedScaleManual raw double: {val}");
-            //}
+    public ROBOT_STATE_PKG GetStateSnapshot()
+    {
+        lock (_stateLock)
+        {
+            return _robotStatePkg.ShallowClone();
         }
     }
 
