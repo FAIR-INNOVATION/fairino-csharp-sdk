@@ -154,7 +154,7 @@ namespace fairino
         /**
          * @brief 配置机器人实时状态反馈的数据列表和更新周期（覆盖之前的配置）。
          * @param [in] states 要订阅的状态枚举列表，顺序决定数据包中的排列顺序。
-         * @param [in] period 数据更新周期，单位毫秒，取值范围 [8, 1000]。
+         * @param [in] period 数据更新周期，单位毫秒，取值范围 [4, 1000]，默认 8ms。
          * @return 成功返回 0；失败返回错误码（如 ERR_STATE_INVALID、ERR_PARAM_VALUE 等）。
          */
         public int SetRobotRealtimeStateConfig(List<RobotState> states, int period)
@@ -191,7 +191,7 @@ namespace fairino
 
         /**
          * @brief 仅修改状态反馈的更新周期，不改变状态列表。
-         * @param [in] period 新的更新周期，单位毫秒，取值范围 [8, 1000]。
+         * @param [in] period 新的更新周期，单位毫秒，取值范围 [4, 1000]，默认 8ms。
          * @return 成功返回 0；失败返回错误码（如 ERR_PARAM_VALUE）。
          */
         public int SetRobotRealtimeStatePeriod(int period)

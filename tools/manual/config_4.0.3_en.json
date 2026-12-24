@@ -1,0 +1,131 @@
+{
+  "version": "4.0.3",
+  "date": "20261223",
+  "language": "en",
+  "output_name": "RD36-Cobot C# SDK Version Update (4.0.3) User Manual-V1.0-20261223.docx",
+  "template": "D:/C#SDK/手册/4.0.2/RD36-Cobot C# SDK Version Update (4.0.2) User Manual-V1.0-20261123.docx",
+  "output_dir": "D:/C#SDK/手册/4.0.3",
+  "sdk_section_start": "11.121",
+  "body_keep_indent": true,
+  "line_map": "tools/manual/en_line_map_4.0.3.json",
+  "changes": [
+    "Added polishing peripheral interfaces PolishingDeviceEnable(), PolishingClearError(), PolishingTorqueSensorReset(), PolishingSetTargetVelocity(), PolishingSetTargetTorque(), PolishingSetTargetPosition(), PolishingSetOperationMode(), PolishingSetTargetTouchForce(), PolishingSetTargetTouchTime(), PolishingSetWorkPieceWeight(), SetPolishType(), SetPolishPosLimit(), SetPolishVelLimit(), GetPolishingState();",
+    "Added sample code for the SWD, SUHNER, and FAIRINO polishing heads;",
+    "Fixed the issue where FileStream/Socket was not released in time in FileUpLoad(), PointTableUpLoad(), PointTableDownLoad(), and getMD5ByMD5CryptoService(); interface parameters and protocols remain unchanged;",
+    "Fixed the data tearing issue in the GetRobotRealTimeState() real-time status feedback interface caused by sharing the state cache object; the interface now returns a complete state snapshot of the same frame, preventing data that is new in the first half of the frame and old in the second half; interface parameters and protocols remain unchanged;",
+    "Added sample code for testing weaving direction azimuth and tilt angle TestWeaveRotAngle();",
+    "Updated the period range description of SetRobotRealtimeStateConfig() and SetRobotRealtimeStatePeriod() to 4-1000 ms, with a default of 8 ms;",
+    "Updated \"SDK_VERSION\" to \"C#SDK-V1.3.4 Web-4.0.3\"."
+  ],
+  "changed_apis": [
+    {
+      "name": "SetRobotRealtimeStateConfig",
+      "title": "Configure robot real-time state feedback data list and update period",
+      "sdk_section": "15.1 (parameter update in this version)"
+    },
+    {
+      "name": "SetRobotRealtimeStatePeriod",
+      "title": "Modify the update period of state feedback",
+      "sdk_section": "15.4 (parameter update in this version)"
+    }
+  ],
+  "new_apis": [
+    {
+      "name": "PolishingDeviceEnable",
+      "title": "Set polishing tool enable state",
+      "sdk_section": "11.121"
+    },
+    {
+      "name": "PolishingClearError",
+      "title": "Clear polishing tool error",
+      "sdk_section": "11.122"
+    },
+    {
+      "name": "PolishingTorqueSensorReset",
+      "title": "Reset polishing tool torque sensor",
+      "sdk_section": "11.123"
+    },
+    {
+      "name": "PolishingSetTargetVelocity",
+      "title": "Set polishing target speed",
+      "sdk_section": "11.124"
+    },
+    {
+      "name": "PolishingSetTargetTorque",
+      "title": "Set target polishing contact force",
+      "sdk_section": "11.125"
+    },
+    {
+      "name": "PolishingSetTargetPosition",
+      "title": "Set polishing target extension distance",
+      "sdk_section": "11.126"
+    },
+    {
+      "name": "PolishingSetOperationMode",
+      "title": "Set polishing head control mode",
+      "sdk_section": "11.127"
+    },
+    {
+      "name": "PolishingSetTargetTouchForce",
+      "title": "Set target contact force of polishing head",
+      "sdk_section": "11.128"
+    },
+    {
+      "name": "PolishingSetTargetTouchTime",
+      "title": "Set transition time of polishing head contact force to target force",
+      "sdk_section": "11.129"
+    },
+    {
+      "name": "PolishingSetWorkPieceWeight",
+      "title": "Set workpiece weight of polishing head",
+      "sdk_section": "11.130"
+    },
+    {
+      "name": "SetPolishType",
+      "title": "Set current polishing head type",
+      "sdk_section": "11.131"
+    },
+    {
+      "name": "SetPolishPosLimit",
+      "title": "Set position limits of polishing head",
+      "sdk_section": "11.132"
+    },
+    {
+      "name": "SetPolishVelLimit",
+      "title": "Set speed limit of polishing head",
+      "sdk_section": "11.133"
+    },
+    {
+      "name": "GetPolishingState",
+      "title": "Get real-time state feedback of polishing head",
+      "sdk_section": "11.134"
+    }
+  ],
+  "examples": [
+    {
+      "function": "TestSWDPolishing",
+      "title": "Sample code for SWD polishing head",
+      "sdk_section": "11.135"
+    },
+    {
+      "function": "TestSUHNERPolishing",
+      "title": "Sample code for SUHNER polishing head",
+      "sdk_section": "11.136"
+    },
+    {
+      "function": "TestFAIRINOPolishing",
+      "title": "Sample code for FAIRINO polishing head",
+      "sdk_section": "11.137"
+    },
+    {
+      "function": "FRpolishtest",
+      "title": "Sample code for FAIRINO polishing linkage",
+      "sdk_section": "11.138"
+    },
+    {
+      "function": "TestWeaveRotAngle",
+      "title": "Sample code for testing weaving direction azimuth and tilt angle",
+      "sdk_section": "14.74 (subsequent existing section numbers shifted accordingly)"
+    }
+  ]
+}

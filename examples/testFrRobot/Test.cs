@@ -4886,7 +4886,7 @@ namespace testFrRobot
         /// </summary>
         public void TestRobotRealTimeStateLoop()
         {
-            const int loopCount = 1000;
+            const int loopCount = 10000;
             const int intervalMs = 10;
             ROBOT_STATE_PKG pkg = new ROBOT_STATE_PKG();
 

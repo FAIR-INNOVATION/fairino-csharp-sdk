@@ -1,21 +1,33 @@
 {
   "version": "4.0.3",
-  "date": "20261215",
+  "date": "20261223",
   "template": "D:/C#SDK/手册/4.0.2/RD36-协作机器人C#SDK用户手册版本更新(4.0.2)-V1.0-20261123.docx",
   "output_dir": "D:/C#SDK/手册/4.0.3",
-  "output_name": "RD36-协作机器人C#SDK用户手册版本更新(4.0.3)-V1.0-20261215.docx",
+  "output_name": "RD36-协作机器人C#SDK用户手册版本更新(4.0.3)-V1.0-20261223.docx",
   "language": "zh",
   "body_keep_indent": false,
   "sdk_section_start": "11.121",
   "changes": [
-    "新增打磨参数接口PolishingDeviceEnable()、PolishingClearError()、PolishingTorqueSensorReset()、PolishingSetTargetVelocity()、PolishingSetTargetTorque()、PolishingSetTargetPosition()、PolishingSetOperationMode()、PolishingSetTargetTouchForce()、PolishingSetTargetTouchTime()、PolishingSetWorkPieceWeight()、SetPolishType()、SetPolishPosLimit()、SetPolishVelLimit()、GetPolishingState()；",
-    "新增赛威德、舒能、法奥打磨头代码示例及法奥打磨联动代码示例；",
+    "新增打磨外设相关接口PolishingDeviceEnable()、PolishingClearError()、PolishingTorqueSensorReset()、PolishingSetTargetVelocity()、PolishingSetTargetTorque()、PolishingSetTargetPosition()、PolishingSetOperationMode()、PolishingSetTargetTouchForce()、PolishingSetTargetTouchTime()、PolishingSetWorkPieceWeight()、SetPolishType()、SetPolishPosLimit()、SetPolishVelLimit()、GetPolishingState()；",
+    "新增赛威德、舒能、法奥打磨头代码示例；",
     "修复FileUpLoad()、PointTableUpLoad()、PointTableDownLoad()、getMD5ByMD5CryptoService()中FileStream/Socket未及时释放的问题，接口参数及协议不变；",
     "修复GetRobotRealTimeState()实时状态反馈接口中状态缓存对象共享导致的数据撕裂问题，接口改为返回同一帧的完整状态快照，避免出现前半帧新、后半帧旧的数据，接口参数及协议不变；",
-    "新增摆动测试代码示例TestWeaveRotAngle()；",
+    "新增摆动方向方位角、侧倾角测试代码示例TestWeaveRotAngle()；",
+    "更新SetRobotRealtimeStateConfig()、SetRobotRealtimeStatePeriod()接口周期范围说明为4～1000ms，默认8ms；",
     "“SDK_VERSION” 更新为 “C#SDK-V1.3.4 Web-4.0.3”。"
   ],
-  "changed_apis": [],
+  "changed_apis": [
+    {
+      "name": "SetRobotRealtimeStateConfig",
+      "title": "配置机器人实时状态反馈的数据列表和更新周期",
+      "sdk_section": "15.1（本次为参数更新）"
+    },
+    {
+      "name": "SetRobotRealtimeStatePeriod",
+      "title": "修改状态反馈的更新周期",
+      "sdk_section": "15.4（本次为参数更新）"
+    }
+  ],
   "new_apis": [
     {
       "name": "PolishingDeviceEnable",
@@ -111,8 +123,8 @@
     },
     {
       "function": "TestWeaveRotAngle",
-      "title": "摆动测试代码示例",
-      "sdk_section": "11.139"
+      "title": "摆动方向方位角、侧倾角测试代码示例",
+      "sdk_section": "14.74（现有往后顺延）"
     }
   ]
 }

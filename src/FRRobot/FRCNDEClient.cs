@@ -20,7 +20,7 @@ internal class FRCNDEClient
     private StatusTCPClient _rtClient;
     private bool _robotStateRunFlag = false;
     private byte _sendCount = 0;
-    private int _robotStatePeriod = 8;   // 默认500ms，与C++一致
+    private int _robotStatePeriod = 8;   // 默认8ms，与C++一致
     private readonly object _recvLock = new object();
     private readonly object _stateLock = new object();
     private ROBOT_STATE_PKG _robotStatePkg;
